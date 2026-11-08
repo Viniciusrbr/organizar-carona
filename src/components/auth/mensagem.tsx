@@ -1,4 +1,4 @@
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { CircleAlert, CircleCheck } from "lucide-react";
 
 export function Mensagem({
   erro,
@@ -9,16 +9,28 @@ export function Mensagem({
 }) {
   if (erro) {
     return (
-      <Alert variant="destructive" aria-live="polite">
-        <AlertDescription>{erro}</AlertDescription>
-      </Alert>
+      <div
+        role="alert"
+        aria-live="polite"
+        className="flex gap-2.5 rounded-xl border border-destructive/25 bg-destructive/8 px-3.5 py-3 text-sm text-destructive"
+      >
+        <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <p>{erro}</p>
+      </div>
     );
   }
   if (sucesso) {
     return (
-      <Alert aria-live="polite">
-        <AlertDescription>{sucesso}</AlertDescription>
-      </Alert>
+      <output
+        aria-live="polite"
+        className="flex gap-2.5 rounded-xl border border-whatsapp/25 bg-whatsapp/8 px-3.5 py-3 text-sm text-foreground"
+      >
+        <CircleCheck
+          className="mt-0.5 size-4 shrink-0 text-whatsapp"
+          aria-hidden
+        />
+        <p>{sucesso}</p>
+      </output>
     );
   }
   return null;

@@ -1,9 +1,19 @@
 import { cn } from "cn";
-import { Clock, MapPin, PlaneLanding, PlaneTakeoff } from "lucide-react";
+import {
+  Clock,
+  type LucideIcon,
+  MapPin,
+  Pencil,
+  PlaneLanding,
+  PlaneTakeoff,
+  SearchX,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AtualizacaoAutomatica } from "@/components/atualizacao-automatica";
 import { ICONES_MEIO, ParticipanteCard } from "@/components/participante-card";
+import { Perfuracao } from "@/components/perfuracao";
 import { buttonVariants } from "@/components/ui/button";
 import {
   dadosDaPlanilha,
@@ -15,6 +25,7 @@ import {
   NOMES_MEIO_CURTO,
   textoDiferenca,
 } from "@/lib/contato";
+import type { CodigoLocal } from "@/lib/planilha/normalizar";
 import { createClient } from "@/lib/supabase/server";
 import type { Secao } from "@/lib/viagem/campos";
 import { obterMinhaViagem } from "@/lib/viagem/dados";
@@ -62,27 +73,37 @@ export default async function ProximosPage({
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-6">
       <AtualizacaoAutomatica />
-      <h1 className="text-2xl font-semibold">Próximos de mim</h1>
+      <header className="grid gap-1">
+        <h1 className="text-3xl font-extrabold">Próximos de mim</h1>
+        <p className="text-muted-foreground">
+          Quem chega e parte pelo mesmo lugar que você, perto do seu horário.
+        </p>
+      </header>
 
       <ResumoViagem viagem={viagem} />
 
       <div className="grid gap-3">
         <nav
           aria-label="Chegada ou partida"
-          className="grid grid-cols-2 rounded-xl bg-muted p-1"
+          className="grid grid-cols-2 gap-1 rounded-2xl border bg-muted/70 p-1"
         >
           {(["chegada", "partida"] as const).map((s) => (
             <Link
               key={s}
               href={href(s, janela)}
               aria-current={aba === s ? "page" : undefined}
-              className="flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-muted-foreground aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
+              className="flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
             >
+              {s === "chegada" ? (
+                <PlaneLanding className="size-4 text-chegada" aria-hidden />
+              ) : (
+                <PlaneTakeoff className="size-4 text-partida" aria-hidden />
+              )}
               {s === "chegada" ? "Chegada" : "Partida"}
               {contagem(s) > 0 && (
-                <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
+                <span className="min-w-5 rounded-full bg-primary px-1.5 py-px text-center text-xs text-primary-foreground tabular-nums">
                   {contagem(s)}
                 </span>
               )}
@@ -90,15 +111,18 @@ export default async function ProximosPage({
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Horário parecido:</span>
-          <nav aria-label="Janela de horário" className="flex gap-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            <Clock className="size-4" aria-hidden />
+            Horário parecido
+          </span>
+          <nav aria-label="Janela de horário" className="flex gap-1.5">
             {JANELAS.map((j) => (
               <Link
                 key={j}
                 href={href(aba, j)}
                 aria-current={janela === j ? "page" : undefined}
-                className="rounded-full border px-3 py-1.5 font-medium aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
+                className="flex h-9 min-w-14 items-center justify-center rounded-full border bg-card px-3 font-mono font-semibold transition-colors duration-150 hover:border-primary/50 aria-[current=page]:border-foreground aria-[current=page]:bg-foreground aria-[current=page]:text-background"
               >
                 ±{j}h
               </Link>
@@ -110,7 +134,7 @@ export default async function ProximosPage({
       {!minha.codigo || !minha.em ? (
         <Convite aba={aba} />
       ) : minha.codigo === "OUTRO" ? (
-        <Aviso>
+        <Aviso icone={MapPin}>
           Seu local de {aba} não é um dos pontos conhecidos (Guarulhos,
           Congonhas, Viracopos, Tietê ou Mariápolis), então não dá para buscar
           quem está perto do seu horário.{" "}
@@ -120,28 +144,25 @@ export default async function ProximosPage({
           .
         </Aviso>
       ) : error ? (
-        <Aviso>
+        <Aviso icone={SearchX}>
           Não foi possível carregar a lista agora. Tente de novo em instantes.
         </Aviso>
       ) : lista.length === 0 ? (
-        <Aviso>
+        <Aviso icone={Users}>
           Ninguém {aba === "chegada" ? "chegando" : "partindo"}{" "}
           {localComPreposicao(minha, aba === "chegada" ? "em" : "de")} perto do
           seu horário ainda. Volte mais tarde, a lista atualiza sozinha.
           {janela < 3 && (
             <>
               {" "}
-              <Link
-                href={href(aba, 3)}
-                className="font-medium text-foreground underline"
-              >
+              <Link href={href(aba, 3)} className="font-medium underline">
                 Ampliar para ±3h
               </Link>
             </>
           )}
         </Aviso>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid gap-4">
           {lista.map((p) => {
             const { dia, hora } = diaHora(p.data_hora);
             const meio = p.meio
@@ -158,6 +179,7 @@ export default async function ProximosPage({
                     {
                       icone: MapPin,
                       texto: localCurto(p) ?? "Local não informado",
+                      tom: aba,
                     },
                     { icone: Clock, texto: `${dia} às ${hora}` },
                     ...(meio && p.meio
@@ -187,59 +209,128 @@ export default async function ProximosPage({
 
 type Viagem = Awaited<ReturnType<typeof obterMinhaViagem>>;
 
+/** Sigla grande do cartão; OUTRO usa o texto livre. */
+const SIGLAS: Record<Exclude<CodigoLocal, "OUTRO">, string> = {
+  GRU: "GRU",
+  CGH: "CGH",
+  VCP: "VCP",
+  TIETE: "Tietê",
+  MARIAPOLIS: "Mariápolis",
+};
+
+const AEROPORTOS: readonly CodigoLocal[] = ["GRU", "CGH", "VCP"];
+
+/** "Minha viagem" no formato de cartão de embarque. */
 function ResumoViagem({ viagem }: { viagem: Viagem }) {
-  const linha = (s: Secao) => {
+  const trecho = (s: Secao) => {
     const codigo = viagem?.[`${s}_codigo`] ?? null;
     const em = viagem?.[`${s}_em`] ?? null;
-    if (!codigo || !em) return "Não informada";
+    if (!codigo || !em) return null;
     const local = localCurto({ codigo, local: viagem?.[`${s}_local`] ?? null });
     const { dia, hora } = diaHora(em);
-    return `${local} · ${dia} às ${hora}`;
+    return {
+      sigla: codigo === "OUTRO" ? (local ?? "Outro lugar") : SIGLAS[codigo],
+      aeroporto: AEROPORTOS.includes(codigo),
+      local,
+      dia,
+      hora,
+    };
   };
 
   return (
     <section
-      aria-label="Minha viagem"
-      className="grid gap-2 rounded-xl border p-4 text-sm"
+      aria-labelledby="minha-viagem-titulo"
+      className="relative overflow-hidden rounded-3xl bg-foreground text-background shadow-xl shadow-foreground/15 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500"
     >
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-semibold">Minha viagem</h2>
+      <div className="flex items-center justify-between gap-2 px-5 pt-3">
+        <h2
+          id="minha-viagem-titulo"
+          className="font-sans text-xs font-semibold tracking-[0.2em] text-background/70 uppercase"
+        >
+          Minha viagem
+        </h2>
         <Link
           href="/minha-viagem"
-          className="font-medium text-primary underline-offset-4 hover:underline"
+          className="-mr-2 flex h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-partida-suave transition-colors duration-150 hover:bg-background/10 dark:text-primary-foreground"
         >
+          <Pencil className="size-3.5" aria-hidden />
           Editar
         </Link>
       </div>
-      <p className="flex items-start gap-2">
-        <PlaneLanding
-          className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-          aria-hidden
-        />
-        <span>
-          <span className="font-medium">Chegada:</span> {linha("chegada")}
-        </span>
-      </p>
-      <p className="flex items-start gap-2">
-        <PlaneTakeoff
-          className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-          aria-hidden
-        />
-        <span>
-          <span className="font-medium">Partida:</span> {linha("partida")}
-        </span>
+      <dl className="grid grid-cols-2 gap-4 px-5 pb-3">
+        {(["chegada", "partida"] as const).map((s) => {
+          const t = trecho(s);
+          const Icone = s === "chegada" ? PlaneLanding : PlaneTakeoff;
+          return (
+            <div
+              key={s}
+              className={cn(
+                "grid min-w-0 content-start gap-1",
+                s === "partida" && "text-right",
+              )}
+            >
+              <dt
+                className={cn(
+                  "flex items-center gap-1.5 text-xs font-medium tracking-wide text-background/70 uppercase",
+                  s === "partida" && "justify-end",
+                )}
+              >
+                <Icone className="size-3.5" aria-hidden />
+                {s === "chegada" ? "Chegada" : "Partida"}
+              </dt>
+              {t ? (
+                <dd className="grid min-w-0 gap-0.5">
+                  <span
+                    className={cn(
+                      "truncate font-bold tracking-tight",
+                      t.aeroporto
+                        ? "font-mono text-4xl"
+                        : "py-1 font-heading text-2xl",
+                    )}
+                    title={t.local ?? undefined}
+                  >
+                    {t.sigla}
+                  </span>
+                  <span className="font-mono text-sm text-background/80">
+                    {t.dia} · {t.hora}
+                  </span>
+                </dd>
+              ) : (
+                <dd className="pt-2 text-sm text-background/70">
+                  Não informada
+                </dd>
+              )}
+            </div>
+          );
+        })}
+      </dl>
+      <Perfuracao className="[&>span:nth-child(2)]:border-background/25" />
+      <p className="px-5 pt-1 pb-4 text-xs text-background/70">
+        Congresso Gen 2 · Mariápolis Ginetta · horário de Brasília
       </p>
     </section>
   );
 }
 
 function Convite({ aba }: { aba: Secao }) {
+  const Icone = aba === "chegada" ? PlaneLanding : PlaneTakeoff;
   return (
-    <div className="grid gap-3 rounded-xl border border-dashed p-5 text-center">
-      <p className="font-medium">
+    <div className="grid justify-items-center gap-3 rounded-3xl border-2 border-dashed bg-card/60 px-5 py-8 text-center">
+      <span
+        className={cn(
+          "flex size-14 items-center justify-center rounded-2xl",
+          aba === "chegada"
+            ? "bg-chegada-suave text-chegada"
+            : "bg-partida-suave text-partida",
+        )}
+        aria-hidden
+      >
+        <Icone className="size-7" />
+      </span>
+      <p className="font-heading text-lg font-bold text-balance">
         Você ainda não informou sua {aba === "chegada" ? "chegada" : "partida"}.
       </p>
-      <p className="text-sm text-muted-foreground">
+      <p className="max-w-xs text-sm text-muted-foreground">
         Conte quando e{" "}
         {aba === "chegada"
           ? "onde você chega"
@@ -250,7 +341,7 @@ function Convite({ aba }: { aba: Secao }) {
         href="/minha-viagem"
         className={cn(
           buttonVariants({ size: "lg" }),
-          "h-11 justify-self-center",
+          "mt-1 h-12 px-5 text-base",
         )}
       >
         Informar {aba === "chegada" ? "chegada" : "partida"}
@@ -259,10 +350,24 @@ function Convite({ aba }: { aba: Secao }) {
   );
 }
 
-function Aviso({ children }: { children: ReactNode }) {
+function Aviso({
+  icone: Icone,
+  children,
+}: {
+  icone: LucideIcon;
+  children: ReactNode;
+}) {
   return (
-    <p className="rounded-xl bg-muted p-5 text-center text-sm text-muted-foreground">
-      {children}
-    </p>
+    <div className="grid justify-items-center gap-3 rounded-3xl border bg-card/60 px-5 py-8 text-center">
+      <span
+        className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+        aria-hidden
+      >
+        <Icone className="size-6" />
+      </span>
+      <p className="max-w-sm text-sm text-pretty text-muted-foreground [&_a]:text-primary">
+        {children}
+      </p>
+    </div>
   );
 }

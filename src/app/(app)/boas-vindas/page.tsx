@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { BotaoSair } from "@/components/auth/botao-sair";
+import { Marca } from "@/components/marca";
 import { createClient } from "@/lib/supabase/server";
 import {
   COLUNAS_VIAGEM,
@@ -41,29 +42,36 @@ export default async function BoasVindasPage() {
   const primeiroNome = profile?.nome.split(" ")[0];
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold">
-        {primeiroNome ? `Boas-vindas, ${primeiroNome}!` : "Boas-vindas!"}
-      </h1>
+    <main className="bg-amanhecer flex flex-1 flex-col">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 pt-6 pb-10">
+        <div className="flex items-center justify-between gap-2">
+          <Marca />
+          <BotaoSair />
+        </div>
+        <header className="grid gap-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
+          <p className="text-sm font-semibold tracking-wide text-primary uppercase">
+            Último passo
+          </p>
+          <h1 className="text-[2rem] leading-tight font-extrabold">
+            {primeiroNome ? `Boas-vindas, ${primeiroNome}!` : "Boas-vindas!"}
+          </h1>
+        </header>
 
-      <Onboarding
-        registro={
-          registro
-            ? {
-                id: registro.id,
-                valores: valoresDaLinha(registro),
-                destaques: camposParaDestacar(registro.campos_revisao),
-              }
-            : null
-        }
-        // viagem não confirmada sem registro (raro): retoma o que já havia
-        valoresSemRegistro={
-          viagem && !registro ? valoresDaLinha(viagem) : VIAGEM_VAZIA
-        }
-      />
-
-      <div className="flex justify-center border-t pt-6">
-        <BotaoSair />
+        <Onboarding
+          registro={
+            registro
+              ? {
+                  id: registro.id,
+                  valores: valoresDaLinha(registro),
+                  destaques: camposParaDestacar(registro.campos_revisao),
+                }
+              : null
+          }
+          // viagem não confirmada sem registro (raro): retoma o que já havia
+          valoresSemRegistro={
+            viagem && !registro ? valoresDaLinha(viagem) : VIAGEM_VAZIA
+          }
+        />
       </div>
     </main>
   );

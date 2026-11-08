@@ -33,7 +33,10 @@ export function Campo({ name, label, erro, ajuda, ...props }: CampoProps) {
         </p>
       )}
       {erro && (
-        <p id={idErro} className="text-sm text-destructive">
+        <p
+          id={idErro}
+          className="flex items-center gap-1.5 text-sm font-medium text-destructive"
+        >
           {erro}
         </p>
       )}

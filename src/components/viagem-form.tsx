@@ -1,7 +1,13 @@
 "use client";
 
 import { cn } from "cn";
-import { ChevronDown, TriangleAlert } from "lucide-react";
+import {
+  ChevronDown,
+  NotebookPen,
+  PlaneLanding,
+  PlaneTakeoff,
+  TriangleAlert,
+} from "lucide-react";
 import {
   type ComponentProps,
   type ReactNode,
@@ -29,17 +35,19 @@ const AVISO_REVISAO =
 
 const TEXTOS: Record<
   Secao,
-  { titulo: string; descricao: string; local: string }
+  { titulo: string; descricao: string; local: string; tom: string }
 > = {
   chegada: {
     titulo: "Chegada",
     descricao: "Como e quando você chega para o congresso.",
     local: "Onde você chega",
+    tom: "bg-chegada-suave text-chegada",
   },
   partida: {
     titulo: "Partida",
     descricao: "Como e quando você vai embora depois do congresso.",
     local: "De onde você parte",
+    tom: "bg-partida-suave text-partida",
   },
 };
 
@@ -87,8 +95,19 @@ export function ViagemForm({
       ))}
 
       <Destaque ativo={destaques.includes("observacoes")}>
-        <div className="grid gap-2">
-          <Label htmlFor="campo-observacoes">Observações</Label>
+        <div className="grid gap-2 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
+          <Label
+            htmlFor="campo-observacoes"
+            className="flex items-center gap-3 font-heading text-lg font-bold"
+          >
+            <span
+              className="flex size-10 items-center justify-center rounded-xl bg-muted text-muted-foreground"
+              aria-hidden
+            >
+              <NotebookPen className="size-5" />
+            </span>
+            Observações
+          </Label>
           <textarea
             id="campo-observacoes"
             name="observacoes"
@@ -100,7 +119,7 @@ export function ViagemForm({
             }
             aria-describedby="campo-observacoes-ajuda"
             aria-invalid={estado.campos?.observacoes ? true : undefined}
-            className="w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30"
+            className="w-full min-w-0 rounded-xl border border-input bg-card px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30"
           />
           <p
             id="campo-observacoes-ajuda"
@@ -118,7 +137,7 @@ export function ViagemForm({
         <Button
           type="submit"
           size="lg"
-          className="h-12 text-base"
+          className="h-13 text-base"
           disabled={enviando}
         >
           {enviando ? textoEnviando : textoBotao}
@@ -147,89 +166,110 @@ function SecaoViagem({
     campos.some((c) => destaques.includes(nome(c)));
   const erro = (campo: CampoSecao) => erros[nome(campo)];
 
+  const Icone = secao === "chegada" ? PlaneLanding : PlaneTakeoff;
+
   return (
-    <fieldset className="grid gap-4 rounded-xl border p-4">
-      <legend className="px-1 text-lg font-semibold">{textos.titulo}</legend>
-      <p className="-mt-2 text-sm text-muted-foreground">{textos.descricao}</p>
-
-      <Destaque ativo={destacado("meio")}>
-        <CampoSelect
-          name={nome("meio")}
-          label="Meio de transporte"
-          value={valores.meio}
-          onChange={(v) => alterar("meio", v)}
-          opcoes={NOMES_MEIO}
-          erro={erro("meio")}
-        />
-      </Destaque>
-
-      <Destaque ativo={destacado("codigo", "local")}>
-        <div className="grid gap-4">
-          <CampoSelect
-            name={nome("codigo")}
-            label={textos.local}
-            value={valores.codigo}
-            onChange={(v) => alterar("codigo", v)}
-            opcoes={NOMES_LOCAL}
-            erro={erro("codigo")}
-          />
-          {valores.codigo === "OUTRO" && (
-            <CampoTexto
-              name={nome("local")}
-              label="Qual lugar?"
-              placeholder="Ex.: Rodoviária da Barra Funda"
-              maxLength={200}
-              value={valores.local}
-              onChange={(v) => alterar("local", v)}
-              erro={erro("local")}
-            />
+    <fieldset className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
+      <legend className="float-left mb-4 flex w-full items-center gap-3">
+        <span
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-xl",
+            textos.tom,
           )}
-        </div>
-      </Destaque>
-
-      <Destaque ativo={destacado("data", "hora")}>
-        <div className="grid gap-2">
-          <div className="grid grid-cols-2 gap-3">
-            <CampoTexto
-              name={nome("data")}
-              label="Data"
-              type="date"
-              min={JANELA_EVENTO.inicio}
-              max={JANELA_EVENTO.fim}
-              value={valores.data}
-              onChange={(v) => alterar("data", v)}
-              erro={erro("data")}
-            />
-            <CampoTexto
-              name={nome("hora")}
-              label="Horário"
-              type="time"
-              value={valores.hora}
-              onChange={(v) => alterar("hora", v)}
-              erro={erro("hora")}
-            />
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Horário de Brasília (São Paulo), mesmo que você venha de outro fuso.
-          </p>
-        </div>
-      </Destaque>
-
-      {valores.meio === "aviao" && (
-        <Destaque ativo={destacado("voo")}>
-          <CampoTexto
-            name={nome("voo")}
-            label="Companhia e nº do voo"
-            placeholder="Ex.: LATAM LA3301"
-            autoCapitalize="characters"
-            maxLength={60}
-            value={valores.voo}
-            onChange={(v) => alterar("voo", v)}
-            erro={erro("voo")}
-            ajuda="Opcional, mas ajuda a combinar com quem está no mesmo voo."
+          aria-hidden
+        >
+          <Icone className="size-5" />
+        </span>
+        <span className="grid">
+          <span className="font-heading text-lg leading-tight font-bold">
+            {textos.titulo}
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {textos.descricao}
+          </span>
+        </span>
+      </legend>
+      <div className="clear-both grid gap-4">
+        <Destaque ativo={destacado("meio")}>
+          <CampoSelect
+            name={nome("meio")}
+            label="Meio de transporte"
+            value={valores.meio}
+            onChange={(v) => alterar("meio", v)}
+            opcoes={NOMES_MEIO}
+            erro={erro("meio")}
           />
         </Destaque>
-      )}
+
+        <Destaque ativo={destacado("codigo", "local")}>
+          <div className="grid gap-4">
+            <CampoSelect
+              name={nome("codigo")}
+              label={textos.local}
+              value={valores.codigo}
+              onChange={(v) => alterar("codigo", v)}
+              opcoes={NOMES_LOCAL}
+              erro={erro("codigo")}
+            />
+            {valores.codigo === "OUTRO" && (
+              <CampoTexto
+                name={nome("local")}
+                label="Qual lugar?"
+                placeholder="Ex.: Rodoviária da Barra Funda"
+                maxLength={200}
+                value={valores.local}
+                onChange={(v) => alterar("local", v)}
+                erro={erro("local")}
+              />
+            )}
+          </div>
+        </Destaque>
+
+        <Destaque ativo={destacado("data", "hora")}>
+          <div className="grid gap-2">
+            <div className="grid grid-cols-2 gap-3">
+              <CampoTexto
+                name={nome("data")}
+                label="Data"
+                type="date"
+                min={JANELA_EVENTO.inicio}
+                max={JANELA_EVENTO.fim}
+                value={valores.data}
+                onChange={(v) => alterar("data", v)}
+                erro={erro("data")}
+              />
+              <CampoTexto
+                name={nome("hora")}
+                label="Horário"
+                type="time"
+                value={valores.hora}
+                onChange={(v) => alterar("hora", v)}
+                erro={erro("hora")}
+              />
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Horário de Brasília (São Paulo), mesmo que você venha de outro
+              fuso.
+            </p>
+          </div>
+        </Destaque>
+
+        {valores.meio === "aviao" && (
+          <Destaque ativo={destacado("voo")}>
+            <CampoTexto
+              name={nome("voo")}
+              label="Companhia e nº do voo"
+              placeholder="Ex.: LATAM LA3301"
+              autoCapitalize="characters"
+              maxLength={60}
+              value={valores.voo}
+              onChange={(v) => alterar("voo", v)}
+              erro={erro("voo")}
+              ajuda="Opcional, mas ajuda a combinar com quem está no mesmo voo."
+            />
+          </Destaque>
+        )}
+      </div>
     </fieldset>
   );
 }
@@ -244,7 +284,7 @@ function Destaque({
 }) {
   if (!ativo) return children;
   return (
-    <div className="grid gap-3 rounded-lg border border-amber-400 bg-amber-50 p-3 dark:border-amber-500/60 dark:bg-amber-950/30">
+    <div className="grid gap-3 rounded-xl border border-amber-400 bg-amber-50 p-3 dark:border-amber-500/60 dark:bg-amber-950/30">
       <p className="flex items-start gap-2 text-sm font-medium text-amber-900 dark:text-amber-200">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
         {AVISO_REVISAO}
@@ -257,7 +297,7 @@ function Destaque({
 function Erro({ id, mensagem }: { id?: string; mensagem?: string }) {
   if (!mensagem) return null;
   return (
-    <p id={id} className="text-sm text-destructive">
+    <p id={id} className="text-sm font-medium text-destructive">
       {mensagem}
     </p>
   );
@@ -335,7 +375,7 @@ function CampoSelect({
           aria-describedby={idErro}
           className={cn(
             CLASSE_CAMPO,
-            "w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent pr-9 pl-2.5 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30",
+            "w-full min-w-0 appearance-none rounded-xl border border-input bg-card pr-9 pl-3 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30",
             value === "" && "text-muted-foreground",
           )}
         >

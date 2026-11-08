@@ -7,9 +7,15 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-bricolage);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
+  --color-chegada: var(--chegada);
+  --color-chegada-suave: var(--chegada-suave);
+  --color-partida: var(--partida);
+  --color-partida-suave: var(--partida-suave);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,72 +55,85 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  /* "pôr do sol": creme, tinta azul-marinho e terracota */
+  --background: oklch(0.982 0.009 80);
+  --foreground: oklch(0.24 0.045 262);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.24 0.045 262);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --popover-foreground: oklch(0.24 0.045 262);
+  --primary: oklch(0.53 0.17 35);
+  --primary-foreground: oklch(0.99 0.005 80);
+  --secondary: oklch(0.948 0.02 75);
+  --secondary-foreground: oklch(0.3 0.05 262);
+  --muted: oklch(0.955 0.012 80);
+  --muted-foreground: oklch(0.47 0.03 262);
+  --accent: oklch(0.945 0.03 230);
+  --accent-foreground: oklch(0.33 0.08 245);
+  --destructive: oklch(0.55 0.21 27);
+  --border: oklch(0.9 0.016 80);
+  --input: oklch(0.86 0.02 80);
+  --ring: oklch(0.53 0.17 35);
+  --whatsapp: oklch(0.5 0.13 152);
+  --whatsapp-foreground: oklch(0.99 0.005 150);
+  --chegada: oklch(0.5 0.11 238);
+  --chegada-suave: oklch(0.945 0.03 232);
+  --partida: oklch(0.53 0.16 38);
+  --partida-suave: oklch(0.95 0.03 50);
+  --chart-1: oklch(0.53 0.17 35);
+  --chart-2: oklch(0.5 0.11 238);
+  --chart-3: oklch(0.5 0.13 152);
+  --chart-4: oklch(0.75 0.14 75);
+  --chart-5: oklch(0.24 0.045 262);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.975 0.01 80);
+  --sidebar-foreground: oklch(0.24 0.045 262);
+  --sidebar-primary: oklch(0.53 0.17 35);
+  --sidebar-primary-foreground: oklch(0.99 0.005 80);
+  --sidebar-accent: oklch(0.948 0.02 75);
+  --sidebar-accent-foreground: oklch(0.3 0.05 262);
+  --sidebar-border: oklch(0.9 0.016 80);
+  --sidebar-ring: oklch(0.53 0.17 35);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: oklch(0.18 0.03 262);
+  --foreground: oklch(0.96 0.01 80);
+  --card: oklch(0.225 0.035 262);
+  --card-foreground: oklch(0.96 0.01 80);
+  --popover: oklch(0.225 0.035 262);
+  --popover-foreground: oklch(0.96 0.01 80);
+  --primary: oklch(0.74 0.14 48);
+  --primary-foreground: oklch(0.2 0.04 262);
+  --secondary: oklch(0.28 0.035 262);
+  --secondary-foreground: oklch(0.96 0.01 80);
+  --muted: oklch(0.26 0.03 262);
+  --muted-foreground: oklch(0.76 0.02 262);
+  --accent: oklch(0.3 0.05 240);
+  --accent-foreground: oklch(0.92 0.03 230);
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.74 0.14 48);
+  --whatsapp: oklch(0.72 0.15 152);
+  --whatsapp-foreground: oklch(0.2 0.04 160);
+  --chegada: oklch(0.78 0.1 232);
+  --chegada-suave: oklch(0.3 0.05 240);
+  --partida: oklch(0.76 0.13 48);
+  --partida-suave: oklch(0.3 0.05 40);
+  --chart-1: oklch(0.74 0.14 48);
+  --chart-2: oklch(0.78 0.1 232);
+  --chart-3: oklch(0.72 0.15 152);
+  --chart-4: oklch(0.8 0.13 80);
+  --chart-5: oklch(0.96 0.01 80);
+  --sidebar: oklch(0.225 0.035 262);
+  --sidebar-foreground: oklch(0.96 0.01 80);
+  --sidebar-primary: oklch(0.74 0.14 48);
+  --sidebar-primary-foreground: oklch(0.2 0.04 262);
+  --sidebar-accent: oklch(0.28 0.035 262);
+  --sidebar-accent-foreground: oklch(0.96 0.01 80);
+  --sidebar-border: oklch(1 0 0 / 11%);
+  --sidebar-ring: oklch(0.74 0.14 48);
 }
 
 @layer base {
@@ -127,4 +146,41 @@
   html {
     @apply font-sans;
   }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading tracking-tight;
+  }
+}
+
+/* Fundo com brilho de nascer do sol (páginas públicas e topo do app). */
+@utility bg-amanhecer {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(
+      ellipse 90% 55% at 100% -10%,
+      color-mix(in oklch, var(--partida) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 80% 50% at -10% 0%,
+      color-mix(in oklch, var(--chegada) 13%, transparent),
+      transparent 70%
+    );
+  background-repeat: no-repeat;
+}
+
+/* Avião flutuando na ilustração (só sem "reduzir movimento"). */
+@keyframes flutuar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@utility animate-flutuar {
+  animation: flutuar 3.2s ease-in-out infinite;
 }

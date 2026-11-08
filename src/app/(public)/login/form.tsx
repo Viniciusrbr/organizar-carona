@@ -42,7 +42,12 @@ export function LoginForm({ next }: { next?: string }) {
           Esqueci minha senha
         </Link>
       </div>
-      <Button type="submit" size="lg" className="h-11" disabled={enviando}>
+      <Button
+        type="submit"
+        size="lg"
+        className="mt-1 h-12 text-base"
+        disabled={enviando}
+      >
         {enviando ? "Entrando..." : "Entrar"}
       </Button>
     </form>

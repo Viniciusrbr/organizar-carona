@@ -1,5 +1,6 @@
 "use client";
 
+import { FileSpreadsheet } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ViagemForm } from "@/components/viagem-form";
@@ -25,19 +26,25 @@ export function Onboarding({ registro, valoresSemRegistro }: Props) {
   return (
     <div className="grid gap-6">
       {comRegistro ? (
-        <div className="grid gap-3">
-          <p className="text-base">
+        <div className="grid gap-3 rounded-2xl border border-chegada/25 bg-chegada-suave p-4">
+          <span
+            className="flex size-10 items-center justify-center rounded-xl bg-card text-chegada shadow-sm"
+            aria-hidden
+          >
+            <FileSpreadsheet className="size-5" />
+          </span>
+          <p className="font-heading text-lg leading-snug font-bold">
             Acho que já temos algumas informações sobre você! Precisamos que
             você confirme.
           </p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-foreground/80">
             Encontramos estes dados na planilha de inscrição de caronas. Corrija
             o que for preciso e confirme no fim da página.
           </p>
           <Button
             type="button"
             variant="outline"
-            className="h-11 justify-self-start"
+            className="h-11 justify-self-start bg-card"
             onClick={() => setUsarRegistro(false)}
           >
             Esses dados não são meus
@@ -45,7 +52,7 @@ export function Onboarding({ registro, valoresSemRegistro }: Props) {
         </div>
       ) : (
         <div className="grid gap-3">
-          <p className="text-base">
+          <p className="text-lg text-muted-foreground">
             Conte pra gente como você vai chegar e sair.
           </p>
           {registro && (

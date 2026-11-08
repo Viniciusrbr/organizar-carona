@@ -22,15 +22,16 @@ export function NavegacaoTopo() {
   return (
     <nav
       aria-label="Principal"
-      className="hidden flex-1 gap-1 text-sm font-medium md:flex"
+      className="hidden flex-1 gap-1 rounded-xl bg-muted/70 p-1 text-sm font-medium md:flex md:flex-none"
     >
-      {ITENS.map(({ href, rotulo }) => (
+      {ITENS.map(({ href, rotulo, icone: Icone }) => (
         <Link
           key={href}
           href={href}
           aria-current={ativo(href) ? "page" : undefined}
-          className="rounded-lg px-3 py-2 text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
+          className="flex items-center gap-2 rounded-lg px-3 py-2 text-muted-foreground transition-colors duration-150 hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
         >
+          <Icone className="size-4" aria-hidden />
           {rotulo}
         </Link>
       ))}
@@ -44,7 +45,7 @@ export function NavegacaoInferior() {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
     >
       <ul className="grid grid-cols-3">
         {ITENS.map(({ href, rotulo, icone: Icone }) => (
@@ -53,11 +54,13 @@ export function NavegacaoInferior() {
               href={href}
               aria-current={ativo(href) ? "page" : undefined}
               className={cn(
-                "flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground",
-                "aria-[current=page]:text-primary",
+                "group flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground transition-colors duration-150",
+                "aria-[current=page]:font-semibold aria-[current=page]:text-primary",
               )}
             >
-              <Icone className="size-5" aria-hidden />
+              <span className="flex h-7 w-14 items-center justify-center rounded-full transition-colors duration-200 group-active:bg-muted group-aria-[current=page]:bg-primary/12">
+                <Icone className="size-5" aria-hidden />
+              </span>
               {rotulo}
             </Link>
           </li>

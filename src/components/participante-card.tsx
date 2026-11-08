@@ -2,11 +2,15 @@ import { cn } from "cn";
 import {
   Bus,
   Car,
+  Clock,
+  FileSpreadsheet,
   type LucideIcon,
   MessageCircle,
   Plane,
   Route,
+  TriangleAlert,
 } from "lucide-react";
+import { Perfuracao } from "@/components/perfuracao";
 import { buttonVariants } from "@/components/ui/button";
 import type { MeioTransporte } from "@/lib/planilha/normalizar";
 
@@ -22,6 +26,8 @@ export type ItemCard = {
   /** Rótulo opcional antes do texto (ex.: "Chegada"). */
   rotulo?: string;
   texto: string;
+  /** Cor do ícone: chegada (céu), partida (coral) ou neutra. */
+  tom?: "chegada" | "partida";
 };
 
 type Props = {
@@ -36,6 +42,35 @@ type Props = {
   contato: string | null;
 };
 
+const TONS_ICONE = {
+  chegada: "bg-chegada-suave text-chegada",
+  partida: "bg-partida-suave text-partida",
+  neutro: "bg-muted text-muted-foreground",
+} as const;
+
+/** Tons do avatar, escolhidos de forma estável pelo nome. */
+const TONS_AVATAR = [
+  "bg-chegada-suave text-chegada",
+  "bg-partida-suave text-partida",
+  "bg-whatsapp/12 text-whatsapp",
+  "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200",
+  "bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-200",
+] as const;
+
+function iniciais(nome: string): string {
+  const partes = nome.trim().split(/\s+/).filter(Boolean);
+  if (partes.length === 0) return "?";
+  const primeira = partes[0].charAt(0);
+  const ultima = partes.length > 1 ? partes[partes.length - 1].charAt(0) : "";
+  return (primeira + ultima).toLocaleUpperCase("pt-BR");
+}
+
+function tomAvatar(nome: string): string {
+  let soma = 0;
+  for (const c of nome) soma = (soma + c.charCodeAt(0)) % 997;
+  return TONS_AVATAR[soma % TONS_AVATAR.length];
+}
+
 export function ParticipanteCard({
   nome,
   planilha,
@@ -45,86 +80,130 @@ export function ParticipanteCard({
   observacoes,
   contato,
 }: Props) {
+  const nomeExibido = nome?.trim() || "Sem nome";
+
   return (
-    <article className="grid gap-3 rounded-xl border bg-card p-4 text-card-foreground">
-      <header className="grid gap-1.5">
-        <h3 className="text-base leading-snug font-semibold break-words">
-          {nome?.trim() || "Sem nome"}
-        </h3>
-        {(planilha || precisaRevisao) && (
-          <div className="flex flex-wrap gap-1.5">
-            {planilha && (
-              <Selo>Dados da planilha — podem estar desatualizados</Selo>
+    <article className="relative overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm shadow-foreground/[0.03] transition-shadow duration-200 hover:shadow-md motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300">
+      <div className="grid gap-3.5 p-4 pb-2">
+        <header className="flex items-start gap-3">
+          <span
+            className={cn(
+              "flex size-11 shrink-0 items-center justify-center rounded-full font-heading text-base font-bold",
+              tomAvatar(nomeExibido),
             )}
-            {precisaRevisao && <Selo alerta>Horário a confirmar</Selo>}
+            aria-hidden
+          >
+            {iniciais(nomeExibido)}
+          </span>
+          <div className="grid min-w-0 flex-1 gap-1.5 pt-0.5">
+            <h3 className="text-[1.0625rem] leading-snug font-bold break-words">
+              {nomeExibido}
+            </h3>
+            {(planilha || precisaRevisao) && (
+              <div className="flex flex-wrap gap-1.5">
+                {planilha && (
+                  <Selo icone={FileSpreadsheet}>
+                    Dados da planilha — podem estar desatualizados
+                  </Selo>
+                )}
+                {precisaRevisao && (
+                  <Selo icone={TriangleAlert} alerta>
+                    Horário a confirmar
+                  </Selo>
+                )}
+              </div>
+            )}
           </div>
-        )}
+        </header>
+
         {destaque && (
-          <p className="text-sm font-medium text-primary">{destaque}</p>
+          <p className="flex items-center gap-1.5 justify-self-start rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+            <Clock className="size-3.5" aria-hidden />
+            {destaque}
+          </p>
         )}
-      </header>
 
-      {itens.length > 0 && (
-        <ul className="grid gap-1.5 text-sm">
-          {itens.map(({ icone: Icone, rotulo, texto }) => (
-            <li key={`${rotulo}-${texto}`} className="flex items-start gap-2">
-              <Icone
-                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                aria-hidden
-              />
-              <span className="min-w-0 break-words">
-                {rotulo && <span className="font-medium">{rotulo}: </span>}
-                {texto}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+        {itens.length > 0 && (
+          <ul className="grid gap-2 text-sm">
+            {itens.map(({ icone: Icone, rotulo, texto, tom }) => (
+              <li
+                key={`${rotulo}-${texto}`}
+                className="flex items-start gap-2.5"
+              >
+                <span
+                  className={cn(
+                    "flex size-7 shrink-0 items-center justify-center rounded-lg",
+                    TONS_ICONE[tom ?? "neutro"],
+                  )}
+                  aria-hidden
+                >
+                  <Icone className="size-4" />
+                </span>
+                <span className="min-w-0 pt-1 break-words">
+                  {rotulo && (
+                    <span className="mr-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                      {rotulo}
+                    </span>
+                  )}
+                  <span className="font-medium">{texto}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
 
-      {observacoes && (
-        <blockquote className="rounded-lg bg-muted px-3 py-2 text-sm break-words whitespace-pre-line">
-          {observacoes}
-        </blockquote>
-      )}
+        {observacoes && (
+          <blockquote className="rounded-r-lg border-l-3 border-primary/40 bg-muted/70 px-3 py-2 text-sm break-words whitespace-pre-line text-foreground/90">
+            {observacoes}
+          </blockquote>
+        )}
+      </div>
 
-      {contato ? (
-        <a
-          href={contato}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(
-            buttonVariants({ size: "lg" }),
-            "h-11 w-full text-base",
-          )}
-        >
-          <MessageCircle aria-hidden />
-          Entrar em contato
-        </a>
-      ) : (
-        <p className="text-center text-sm text-muted-foreground">
-          Sem WhatsApp válido para contato.
-        </p>
-      )}
+      <Perfuracao />
+
+      <div className="px-4 pt-1 pb-4">
+        {contato ? (
+          <a
+            href={contato}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "h-12 w-full bg-whatsapp text-base text-whatsapp-foreground shadow-whatsapp/25 hover:bg-whatsapp/90",
+            )}
+          >
+            <MessageCircle className="size-5" aria-hidden />
+            Entrar em contato
+          </a>
+        ) : (
+          <p className="py-2 text-center text-sm text-muted-foreground">
+            Sem WhatsApp válido para contato.
+          </p>
+        )}
+      </div>
     </article>
   );
 }
 
 function Selo({
   alerta = false,
+  icone: Icone,
   children,
 }: {
   alerta?: boolean;
+  icone: LucideIcon;
   children: string;
 }) {
   return (
     <span
       className={cn(
-        "inline-flex rounded-md px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium",
         alerta
           ? "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200"
           : "bg-secondary text-secondary-foreground",
       )}
     >
+      <Icone className="size-3" aria-hidden />
       {children}
     </span>
   );

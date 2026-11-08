@@ -34,7 +34,7 @@ export type Participante = {
 };
 
 const CLASSE_SELECT =
-  "h-11 w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent pr-9 pl-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
+  "h-11 w-full min-w-0 appearance-none rounded-xl border border-input bg-card pr-9 pl-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
 
 export function ListaParticipantes({
   participantes,
@@ -68,7 +68,7 @@ export function ListaParticipantes({
             Buscar por nome
           </Label>
           <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden
           />
           <Input
@@ -78,7 +78,7 @@ export function ListaParticipantes({
             autoComplete="off"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            className="h-11 pl-9 text-base md:text-base"
+            className="h-12 rounded-2xl pl-10 text-base shadow-sm md:text-base"
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -106,7 +106,7 @@ export function ListaParticipantes({
           />
         </div>
         <div className="flex min-h-8 items-center justify-between gap-2 text-sm text-muted-foreground">
-          <p aria-live="polite">
+          <p aria-live="polite" className="font-medium tabular-nums">
             {filtrados.length === 1
               ? "1 participante"
               : `${filtrados.length} participantes`}
@@ -128,13 +128,13 @@ export function ListaParticipantes({
       </div>
 
       {filtrados.length === 0 ? (
-        <p className="rounded-xl bg-muted p-5 text-center text-sm text-muted-foreground">
+        <p className="rounded-3xl border border-dashed bg-card/60 px-5 py-8 text-center text-sm text-muted-foreground">
           {temFiltro
             ? "Ninguém encontrado com esses filtros."
             : "Ainda não há outros participantes. Volte mais tarde, a lista atualiza sozinha."}
         </p>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid gap-4">
           {filtrados.map((p) => {
             const itens: ItemCard[] = [];
             if (p.chegada) {
@@ -142,6 +142,7 @@ export function ListaParticipantes({
                 icone: PlaneLanding,
                 rotulo: "Chegada",
                 texto: p.chegada.texto,
+                tom: "chegada",
               });
             }
             if (p.partida) {
@@ -149,6 +150,7 @@ export function ListaParticipantes({
                 icone: PlaneTakeoff,
                 rotulo: "Partida",
                 texto: p.partida.texto,
+                tom: "partida",
               });
             }
             return (
@@ -187,7 +189,12 @@ function Filtro({
 }) {
   return (
     <div className="grid min-w-0 gap-1.5">
-      <Label htmlFor={id}>{rotulo}</Label>
+      <Label
+        htmlFor={id}
+        className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+      >
+        {rotulo}
+      </Label>
       <div className="relative">
         <select
           id={id}

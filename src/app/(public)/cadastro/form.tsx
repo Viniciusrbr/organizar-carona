@@ -54,7 +54,12 @@ export function CadastroForm() {
         erro={estado.campos?.senha}
         ajuda="Pelo menos 8 caracteres."
       />
-      <Button type="submit" size="lg" className="h-11" disabled={enviando}>
+      <Button
+        type="submit"
+        size="lg"
+        className="mt-1 h-12 text-base"
+        disabled={enviando}
+      >
         {enviando ? "Criando conta..." : "Criar conta"}
       </Button>
     </form>

@@ -80,11 +80,16 @@ export default async function ParticipantesPage() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-6">
       <AtualizacaoAutomatica />
-      <h1 className="text-2xl font-semibold">Participantes</h1>
+      <header className="grid gap-1">
+        <h1 className="text-3xl font-extrabold">Participantes</h1>
+        <p className="text-muted-foreground">
+          Todo mundo que vai ao congresso e já está na lista.
+        </p>
+      </header>
       {error ? (
-        <p className="rounded-xl bg-muted p-5 text-center text-sm text-muted-foreground">
+        <p className="rounded-3xl border bg-card/60 px-5 py-8 text-center text-sm text-muted-foreground">
           Não foi possível carregar a lista agora. Tente de novo em instantes.
         </p>
       ) : (
