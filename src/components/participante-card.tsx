@@ -10,9 +10,11 @@ import {
   Route,
   TriangleAlert,
 } from "lucide-react";
+import { BotaoContato } from "@/components/botao-contato";
 import { BotaoEsteSouEu } from "@/components/botao-este-sou-eu";
 import { Perfuracao } from "@/components/perfuracao";
 import { buttonVariants } from "@/components/ui/button";
+import type { CliqueContato } from "@/lib/contatos/clique";
 import type { MeioTransporte } from "@/lib/planilha/normalizar";
 
 export const ICONES_MEIO: Record<MeioTransporte, LucideIcon> = {
@@ -41,6 +43,8 @@ type Props = {
   observacoes: string | null;
   /** Link do wa.me (null se não houver telefone válido). */
   contato: string | null;
+  /** Origem do destino e aba, para contatos_cliques (sem telefone). */
+  clique: CliqueContato;
   /** Registro da planilha (origem planilha): mostra o botão "Este sou eu". */
   registroId?: number | null;
 };
@@ -82,6 +86,7 @@ export function ParticipanteCard({
   itens,
   observacoes,
   contato,
+  clique,
   registroId,
 }: Props) {
   const nomeExibido = nome?.trim() || "Sem nome";
@@ -167,10 +172,9 @@ export function ParticipanteCard({
 
       <div className="px-4 pt-1 pb-4">
         {contato ? (
-          <a
+          <BotaoContato
             href={contato}
-            target="_blank"
-            rel="noopener noreferrer"
+            clique={clique}
             className={cn(
               buttonVariants({ size: "lg" }),
               "h-12 w-full bg-whatsapp text-base text-whatsapp-foreground shadow-whatsapp/25 hover:bg-whatsapp/90",
@@ -178,7 +182,7 @@ export function ParticipanteCard({
           >
             <MessageCircle className="size-5" aria-hidden />
             Entrar em contato
-          </a>
+          </BotaoContato>
         ) : (
           <p className="py-2 text-center text-sm text-muted-foreground">
             Sem WhatsApp válido para contato.

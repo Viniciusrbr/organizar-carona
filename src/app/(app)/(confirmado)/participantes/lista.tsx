@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { CliqueContato } from "@/lib/contatos/clique";
 import type { CodigoLocal } from "@/lib/planilha/normalizar";
 import { chave } from "@/lib/texto";
 import { NOMES_LOCAL } from "@/lib/viagem/campos";
@@ -33,6 +34,8 @@ export type Participante = {
   contato: string | null;
   /** Só para origem planilha (botão "Este sou eu"). */
   registroId: number | null;
+  /** Origem do destino, para contatos_cliques. */
+  origem: CliqueContato["origem"];
 };
 
 const CLASSE_SELECT =
@@ -165,6 +168,7 @@ export function ListaParticipantes({
                   observacoes={p.observacoes}
                   contato={p.contato}
                   registroId={p.registroId}
+                  clique={{ origem: p.origem, aba: "participantes" }}
                 />
               </li>
             );

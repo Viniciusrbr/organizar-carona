@@ -21,6 +21,7 @@ App para participantes do **Congresso Gen 2** combinarem caronas entre aeroporto
 - Telefones: sempre normalizar com `src/lib/telefone.ts` (reaproveitar no parser da planilha).
 - `PLANILHA_CSV_URL` — URL de exportação CSV da planilha pública do Google.
 - `SYNC_SECRET` — segredo exigido no header da rota de sincronização.
+- `ADMIN_EMAILS` — somente servidor; e-mails (separados por vírgula) que veem o `/admin`. Vazia = ninguém.
 - `NEXT_PUBLIC_SITE_URL` — opcional; URL pública do site (ex.: `https://caronas.exemplo.com`), usada como `metadataBase` para a imagem de prévia de links. Na Vercel, sem ela, o Next usa o domínio de produção do projeto.
 
 ## Monitoramento de erros (Sentry)
@@ -58,6 +59,7 @@ Tabelas principais:
 - `profiles` — 1:1 com `auth.users` (nome, telefone E.164/WhatsApp). Criado por trigger no signup a partir do `user_metadata`. O check só aceita celular BR (`^\+55[1-9][1-9]9[0-9]{8}$`). `authenticated` só pode dar UPDATE em `nome` (telefone não muda) e não pode dar DELETE (exclusão só via `auth.users`). O trigger exige `aceite_compartilhamento_em` (data ISO, gerada no servidor) no `user_metadata`, vindo do checkbox obrigatório do `/cadastro`.
 - `viagens` — 1 por usuário: chegada e partida (meio de transporte, local, código do local, data/hora, cia/nº do voo), observações, `confirmado_em`.
 - `planilha_registros` — cópia sincronizada da planilha pública (somente escrita pelo servidor com a secret key). Coluna `user_id` preenchida quando alguém reivindica o registro. `chave_origem` = telefone em E.164 (ou `linha:<hash de nome+carimbo>` se o telefone for inválido). Guarda também carimbo, observações, consentimento, `raw` (jsonb), `precisa_revisao` e `campos_revisao`. Campos de viagem são todos anuláveis e sem check de ordem (os dados da planilha têm erros).
+- `contatos_cliques` — um registro por clique em "Entrar em contato": `user_id` (default `auth.uid()`), `origem_destino` (app/planilha), `aba` (proximos/participantes), `criado_em`. NUNCA guardar telefone nem quem é o destino. `authenticated` só tem INSERT nas colunas `origem_destino` e `aba` (policy: só o próprio clique); ninguém lê pelo cliente. `contatos_cliques_por_dia()` só para `service_role`.
 - A sincronização grava via função `sincronizar_planilha(jsonb)` (security definer, só `service_role` executa), que faz upsert por `chave_origem` sem nunca alterar registros já vinculados nem trocar por resposta mais antiga.
 - `vincular_registro_planilha` cria a viagem a partir do registro (sem `confirmado_em`) se o usuário ainda não tiver uma. Campos de viagem em `viagens` também são anuláveis; o check "partida depois da chegada" só vale quando os dois existem.
 
@@ -89,6 +91,8 @@ Problemas reais encontrados nos dados (o parser precisa lidar com todos):
 - "Próximos de mim": mesmo código de local e diferença de horário dentro de uma janela (padrão ±2h, ajustável), separado em abas Chegada e Partida.
 - Lista geral inclui usuários do app e registros da planilha ainda não reivindicados (com selo "dados da planilha, não confirmados").
 - Depois que alguém reivindica/confirma, o app é a fonte da verdade daquela pessoa; a planilha não sobrescreve.
+- Painel `/admin` (`src/app/(app)/admin/`, fora do grupo `(confirmado)`): `exigirAdmin()` de `src/lib/admin/acesso.ts` no topo da página, ANTES de usar o cliente admin; quem não é admin recebe `notFound()`. Sem `metadata` na página. Só contagens, nenhum dado pessoal.
+- O clique no contato é registrado por `BotaoContato` (`navigator.sendBeacon` para `POST /api/contatos-cliques`, sem `preventDefault`/`await`), para não atrasar o WhatsApp. A rota exige sessão e grava com o cliente do usuário (RLS).
 - Botão "Entrar em contato" abre `https://wa.me/<telefone sem +>?text=<mensagem pré-preenchida>`.
 
 ## Convenções

@@ -39,6 +39,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      contatos_cliques: {
+        Row: {
+          aba: string
+          criado_em: string
+          id: number
+          origem_destino: string
+          user_id: string
+        }
+        Insert: {
+          aba: string
+          criado_em?: string
+          id?: never
+          origem_destino: string
+          user_id?: string
+        }
+        Update: {
+          aba?: string
+          criado_em?: string
+          id?: never
+          origem_destino?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       planilha_registros: {
         Row: {
           campos_revisao: string[]
@@ -293,6 +317,13 @@ export type Database = {
     }
     Functions: {
       contar_participantes: { Args: never; Returns: number }
+      contatos_cliques_por_dia: {
+        Args: never
+        Returns: {
+          dia: string
+          total: number
+        }[]
+      }
       participantes_proximos: {
         Args: { janela_horas?: number }
         Returns: {

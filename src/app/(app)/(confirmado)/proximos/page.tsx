@@ -25,6 +25,7 @@ import {
   NOMES_MEIO_CURTO,
   textoDiferenca,
 } from "@/lib/contato";
+import { origemDestino } from "@/lib/contatos/clique";
 import type { CodigoLocal } from "@/lib/planilha/normalizar";
 import { relatarErro } from "@/lib/relatar-erro";
 import { createClient } from "@/lib/supabase/server";
@@ -175,6 +176,7 @@ export default async function ProximosPage({
                   nome={p.nome}
                   planilha={dadosDaPlanilha(p.confirmado_em)}
                   registroId={p.origem === "planilha" ? p.registro_id : null}
+                  clique={{ origem: origemDestino(p.origem), aba: "proximos" }}
                   precisaRevisao={Boolean(p.precisa_revisao)}
                   destaque={textoDiferenca(aba, p.diferenca_minutos)}
                   itens={[

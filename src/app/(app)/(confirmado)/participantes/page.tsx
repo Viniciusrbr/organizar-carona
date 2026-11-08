@@ -7,6 +7,7 @@ import {
   mensagemContato,
   NOMES_MEIO_CURTO,
 } from "@/lib/contato";
+import { origemDestino } from "@/lib/contatos/clique";
 import { partesEmSaoPaulo } from "@/lib/fuso";
 import { relatarErro } from "@/lib/relatar-erro";
 import { createClient } from "@/lib/supabase/server";
@@ -61,6 +62,7 @@ export default async function ParticipantesPage() {
     return {
       id: l.user_id ?? `planilha-${l.registro_id}`,
       registroId: l.origem === "planilha" ? l.registro_id : null,
+      origem: origemDestino(l.origem),
       nome: l.nome,
       chaveNome: chave(l.nome ?? ""),
       planilha: dadosDaPlanilha(l.confirmado_em),
