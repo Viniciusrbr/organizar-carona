@@ -70,5 +70,7 @@ Problemas reais encontrados nos dados (o parser precisa lidar com todos):
 
 - Interface toda em português do Brasil.
 - Rotas autenticadas sob `src/app/(app)/`; públicas (landing, login, cadastro, recuperar senha) sob `src/app/(public)/`.
+- Rotas que exigem viagem confirmada ficam em `src/app/(app)/(confirmado)/` (o layout desse grupo redireciona para `/boas-vindas`). Só o onboarding (`/boas-vindas`) fica fora do grupo.
+- Formulário de viagem: `src/components/viagem-form.tsx`; schema/conversões em `src/lib/viagem/`; fuso em `src/lib/fuso.ts` (nunca converter datas no cliente).
 - SEO não é prioridade.
 - Mobile first: a maioria vai usar pelo celular.

@@ -9,6 +9,7 @@ import {
   traduzirErroAuth,
 } from "@/lib/auth/erros";
 import { caminhoSeguro, ROTA_INICIAL_APP } from "@/lib/auth/rotas";
+import { errosDeCampo, texto } from "@/lib/formulario";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { normalizarTelefone } from "@/lib/telefone";
@@ -30,21 +31,6 @@ const senhaNova = z
   .string()
   .min(8, { error: "A senha precisa ter pelo menos 8 caracteres." })
   .max(72, { error: "A senha pode ter no máximo 72 caracteres." });
-
-/** Primeira mensagem de erro de cada campo. */
-function errosDeCampo(erro: z.ZodError): EstadoForm["campos"] {
-  const campos: Record<string, string> = {};
-  for (const issue of erro.issues) {
-    const campo = String(issue.path[0] ?? "");
-    if (campo && !(campo in campos)) campos[campo] = issue.message;
-  }
-  return campos;
-}
-
-function texto(formData: FormData, campo: string): string {
-  const valor = formData.get(campo);
-  return typeof valor === "string" ? valor : "";
-}
 
 /** Origin de quem chamou a action (ex.: "https://caronas.app", "http://localhost:3000"). */
 async function origemDaRequisicao(): Promise<string | null> {

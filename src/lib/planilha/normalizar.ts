@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Constants, type Database } from "@/lib/database.types";
+import { chave } from "@/lib/texto";
 
 export type CodigoLocal = Database["public"]["Enums"]["codigo_local"];
 export type MeioTransporte = Database["public"]["Enums"]["meio_transporte"];
@@ -9,15 +10,7 @@ export const meioTransporteSchema = z.enum(
   Constants.public.Enums.meio_transporte,
 );
 
-/** Minúsculas, sem acentos, espaços colapsados e aparados. */
-export function chave(texto: string): string {
-  return texto
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-}
+export { chave };
 
 /** Apara espaços e colapsa espaços internos; "" vira null. */
 export function limpar(texto: string | undefined): string | null {
