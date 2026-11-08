@@ -292,6 +292,7 @@ export type Database = {
       }
     }
     Functions: {
+      contar_participantes: { Args: never; Returns: number }
       participantes_proximos: {
         Args: { janela_horas?: number }
         Returns: {

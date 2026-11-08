@@ -1,69 +1,130 @@
-import Image from "next/image";
+import { cn } from "cn";
+import { Info } from "lucide-react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { buttonVariants } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/server";
 
-export default function Home() {
+const PASSOS = [
+  {
+    titulo: "Crie sua conta",
+    texto: "Com nome, e-mail e WhatsApp. Leva um minuto.",
+  },
+  {
+    titulo: "Confirme seu voo",
+    texto: "Diga onde e quando você chega e de onde parte na volta.",
+  },
+  {
+    titulo: "Chame no WhatsApp quem chega junto",
+    texto:
+      "Veja quem está no mesmo aeroporto, perto do seu horário, e combine.",
+  },
+];
+
+export default async function LandingPage() {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+
+  // Logado: quem confirmou vai direto para o app; quem não confirmou vê a
+  // landing com um botão para continuar o onboarding.
+  let logado = false;
+  if (userId) {
+    const { data: viagem } = await supabase
+      .from("viagens")
+      .select("confirmado_em")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (viagem?.confirmado_em) redirect("/proximos");
+    logado = true;
+  }
+
+  const { data: total, error } = await supabase.rpc("contar_participantes");
+  if (error) console.error("Erro em contar_participantes", error);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10 sm:py-16">
+      <header className="grid gap-3">
+        <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance">
+          Caronas — Congresso Gen 2
+        </h1>
+        <p className="text-lg text-pretty text-muted-foreground">
+          Encontre quem chega e sai pelo mesmo aeroporto que você, perto do seu
+          horário, e combine a ida e a volta da Mariápolis Ginetta.
+        </p>
+      </header>
+
+      {typeof total === "number" && total > 0 && (
+        <p className="flex items-baseline gap-2 rounded-xl bg-muted px-4 py-3">
+          <span className="text-3xl font-bold tabular-nums">
+            {total.toLocaleString("pt-BR")}
+          </span>
+          <span className="text-muted-foreground">
+            {total === 1
+              ? "pessoa já está na lista"
+              : "pessoas já estão na lista"}
+          </span>
+        </p>
+      )}
+
+      <div className="grid gap-3">
+        {logado ? (
+          <Link
+            href="/boas-vindas"
+            className={cn(buttonVariants({ size: "lg" }), "h-12 text-base")}
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            Continuar e confirmar minha viagem
+          </Link>
+        ) : (
+          <>
+            <Link
+              href="/cadastro"
+              className={cn(buttonVariants({ size: "lg" }), "h-12 text-base")}
+            >
+              Criar conta
+            </Link>
+            <Link
+              href="/login"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "h-12 text-base",
+              )}
+            >
+              Já tenho conta
+            </Link>
+          </>
+        )}
+      </div>
+
+      <p className="flex gap-3 rounded-xl border p-4 text-sm">
+        <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+        <span>
+          Se você respondeu o formulário de chegadas e partidas, seus dados já
+          estão aqui; é só confirmar.
+        </span>
+      </p>
+
+      <section aria-labelledby="como-funciona" className="grid gap-4">
+        <h2 id="como-funciona" className="text-lg font-semibold">
+          Como funciona
+        </h2>
+        <ol className="grid gap-4">
+          {PASSOS.map((passo, i) => (
+            <li key={passo.titulo} className="flex gap-3">
+              <span
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+                aria-hidden
+              >
+                {i + 1}
+              </span>
+              <div className="grid gap-0.5 pt-1">
+                <p className="font-medium">{passo.titulo}</p>
+                <p className="text-sm text-muted-foreground">{passo.texto}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </main>
   );
 }
