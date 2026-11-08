@@ -22,6 +22,8 @@ const ROTAS_PUBLICAS = [
   "/manifest.webmanifest",
   "/icones",
   "/apple-icon",
+  // monitor de disponibilidade: só devolve ok/erro, sem dados
+  "/api/health",
 ];
 // Rotas com autenticação própria (header x-sync-secret), não por sessão.
 const ROTAS_API_PUBLICAS = ["/api/sync-planilha"];

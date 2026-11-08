@@ -28,6 +28,8 @@ App para participantes do **Congresso Gen 2** combinarem caronas entre aeroporto
 - `@sentry/nextjs` v11. Config em `src/instrumentation.ts` (servidor/edge + `onRequestError`), `src/instrumentation-client.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts` e `src/app/global-error.tsx`. Todas usam `OPCOES_SENTRY` de `src/lib/sentry/privacidade.ts`.
 - Privacidade: no v11 `sendDefaultPii` não existe mais; o equivalente é `dataCollection`, que sem configuração coleta TUDO. Ele fica no modo mínimo (sem IP, cookies, corpos, query strings nem variáveis locais). O `beforeSend`/`beforeSendTransaction` (`limparEvento`) apaga telefones e e-mails. Sem Session Replay. Ligado só com `NODE_ENV=production`; `tracesSampleRate` 0.1.
 - Erros TRATADOS (action que devolve mensagem genérica): usar `relatarErro(contexto, erro)` de `src/lib/relatar-erro.ts` em vez de `console.error`. Erros esperados de uso (senha errada, link expirado, `isErroEsperadoAuth`) ficam só no `console`. Nunca mandar ao Sentry nome/telefone em tags/extra nem `details` do Postgres.
+- `GET /api/health` (pública, em `ROTAS_PUBLICAS`, sem cache): chama `contar_participantes()` como anon e devolve só `{ ok: true, banco: "ok" }` ou 503 `{ ok: false, banco: "erro" }`. Nunca expor a contagem nem detalhes do erro. Falha vai só para o log (o monitor que chama a rota é quem alerta).
+- Vercel Web Analytics (`<Analytics />`) e Speed Insights no layout raiz.
 - Variáveis: `NEXT_PUBLIC_SENTRY_DSN` (sem ela o SDK não envia nada), `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` e `SENTRY_PROJECT` (só no build, para os source maps).
 
 ## Prévia de links (WhatsApp)
