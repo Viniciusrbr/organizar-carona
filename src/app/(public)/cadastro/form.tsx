@@ -47,6 +47,38 @@ export function CadastroForm() {
         erro={estado.campos?.senha}
         ajuda="Pelo menos 8 caracteres."
       />
+      <div className="grid gap-2">
+        <label
+          htmlFor="campo-aceite"
+          className="flex cursor-pointer items-start gap-3 text-sm leading-snug"
+        >
+          <input
+            id="campo-aceite"
+            name="aceite"
+            type="checkbox"
+            required
+            defaultChecked={estado.valores?.aceite === "on"}
+            aria-invalid={estado.campos?.aceite ? true : undefined}
+            aria-describedby={
+              estado.campos?.aceite ? "campo-aceite-erro" : undefined
+            }
+            className="mt-0.5 size-5 shrink-0 accent-primary"
+          />
+          <span>
+            Concordo que meu nome, WhatsApp e informações de viagem fiquem
+            visíveis para outros participantes do Congresso Gen 2,
+            exclusivamente para organizar caronas.
+          </span>
+        </label>
+        {estado.campos?.aceite && (
+          <p
+            id="campo-aceite-erro"
+            className="text-sm font-medium text-destructive"
+          >
+            {estado.campos.aceite}
+          </p>
+        )}
+      </div>
       <Button
         type="submit"
         size="lg"

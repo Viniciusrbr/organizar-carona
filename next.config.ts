@@ -6,11 +6,17 @@ const X_ROBOTS_TAG = "noindex, nofollow, noarchive, nosnippet, noimageindex";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  poweredByHeader: false,
   async headers() {
     return [
       {
         source: "/:path*",
-        headers: [{ key: "X-Robots-Tag", value: X_ROBOTS_TAG }],
+        headers: [
+          { key: "X-Robots-Tag", value: X_ROBOTS_TAG },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
       },
     ];
   },

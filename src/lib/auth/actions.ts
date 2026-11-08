@@ -67,6 +67,9 @@ const cadastroSchema = z.object({
   email,
   whatsapp: z.string().trim().min(1, { error: "Informe seu WhatsApp." }),
   senha: senhaNova,
+  aceite: z.literal("on", {
+    error: "Para usar o app, é preciso concordar com o compartilhamento.",
+  }),
 });
 
 export async function cadastrar(
@@ -77,6 +80,7 @@ export async function cadastrar(
     nome: texto(formData, "nome"),
     email: texto(formData, "email"),
     whatsapp: texto(formData, "whatsapp"),
+    aceite: texto(formData, "aceite"),
   };
 
   const parsed = cadastroSchema.safeParse({
@@ -112,7 +116,14 @@ export async function cadastrar(
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.senha,
-    options: { data: { nome: parsed.data.nome, telefone } },
+    options: {
+      data: {
+        nome: parsed.data.nome,
+        telefone,
+        // validado no trigger handle_new_user; a data é do servidor
+        aceite_compartilhamento_em: new Date().toISOString(),
+      },
+    },
   });
 
   if (error) {

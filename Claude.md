@@ -40,7 +40,7 @@ O site não deve ser indexado (só entra quem tem o link). Três camadas: `robot
 - Datas/horas armazenadas como `timestamptz`; o evento é no fuso `America/Sao_Paulo` e toda exibição/entrada usa esse fuso.
 
 Tabelas principais:
-- `profiles` — 1:1 com `auth.users` (nome, telefone E.164/WhatsApp). Criado por trigger no signup a partir do `user_metadata`.
+- `profiles` — 1:1 com `auth.users` (nome, telefone E.164/WhatsApp). Criado por trigger no signup a partir do `user_metadata`. O check só aceita celular BR (`^\+55[1-9][1-9]9[0-9]{8}$`). `authenticated` só pode dar UPDATE em `nome` (telefone não muda) e não pode dar DELETE (exclusão só via `auth.users`). O trigger exige `aceite_compartilhamento_em` (data ISO, gerada no servidor) no `user_metadata`, vindo do checkbox obrigatório do `/cadastro`.
 - `viagens` — 1 por usuário: chegada e partida (meio de transporte, local, código do local, data/hora, cia/nº do voo), observações, `confirmado_em`.
 - `planilha_registros` — cópia sincronizada da planilha pública (somente escrita pelo servidor com a secret key). Coluna `user_id` preenchida quando alguém reivindica o registro. `chave_origem` = telefone em E.164 (ou `linha:<hash de nome+carimbo>` se o telefone for inválido). Guarda também carimbo, observações, consentimento, `raw` (jsonb), `precisa_revisao` e `campos_revisao`. Campos de viagem são todos anuláveis e sem check de ordem (os dados da planilha têm erros).
 - A sincronização grava via função `sincronizar_planilha(jsonb)` (security definer, só `service_role` executa), que faz upsert por `chave_origem` sem nunca alterar registros já vinculados nem trocar por resposta mais antiga.
