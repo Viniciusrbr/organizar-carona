@@ -17,10 +17,35 @@ const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
 });
 
+const DESCRICAO =
+  "Veja quem chega no mesmo aeroporto e horário que você e combine a carona até a Mariápolis Ginetta pelo WhatsApp.";
+
 export const metadata: Metadata = {
+  // URL absoluta da imagem de prévia. Na Vercel, sem esta variável, o Next
+  // usa o domínio de produção do projeto automaticamente.
+  metadataBase: process.env.NEXT_PUBLIC_SITE_URL
+    ? new URL(process.env.NEXT_PUBLIC_SITE_URL)
+    : undefined,
   title: "Caronas — Congresso Gen 2",
-  description:
-    "Combine caronas entre aeroportos, rodoviárias e a Mariápolis Ginetta.",
+  description: DESCRICAO,
+  // Fora dos buscadores (ver também next.config.ts e robots.ts). Não afeta a
+  // prévia do WhatsApp, que ignora essas diretivas.
+  robots: {
+    index: false,
+    follow: false,
+    noarchive: true,
+    nosnippet: true,
+    noimageindex: true,
+    googleBot: { index: false, follow: false, noimageindex: true },
+  },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Caronas Gen 2",
+    title: "Caronas do Congresso Gen 2 — 60 anos",
+    description: DESCRICAO,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

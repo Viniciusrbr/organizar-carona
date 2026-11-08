@@ -21,6 +21,16 @@ App para participantes do **Congresso Gen 2** combinarem caronas entre aeroporto
 - Telefones: sempre normalizar com `src/lib/telefone.ts` (reaproveitar no parser da planilha).
 - `PLANILHA_CSV_URL` — URL de exportação CSV da planilha pública do Google.
 - `SYNC_SECRET` — segredo exigido no header da rota de sincronização.
+- `NEXT_PUBLIC_SITE_URL` — opcional; URL pública do site (ex.: `https://caronas.exemplo.com`), usada como `metadataBase` para a imagem de prévia de links. Na Vercel, sem ela, o Next usa o domínio de produção do projeto.
+
+## Prévia de links (WhatsApp)
+
+- `src/app/opengraph-image.tsx` gera a imagem 1200×630 no build, no estilo do convite oficial (Gen 60). Fontes e logo ficam em `assets/og/` (o `ImageResponse` exige .woff/.ttf, não woff2).
+- `/opengraph-image` está em `ROTAS_PUBLICAS`: os robôs de prévia não têm sessão.
+
+## Fora dos buscadores
+
+O site não deve ser indexado (só entra quem tem o link). Três camadas: `robots` com `index: false` no metadata do layout raiz, header `X-Robots-Tag: noindex...` em todas as respostas (`next.config.ts`) e `src/app/robots.ts`, que LIBERA o rastreamento de propósito (bloquear impediria o Google de ler o noindex). Não criar sitemap. Páginas novas herdam o noindex do layout; não sobrescrever `robots` nelas.
 
 ## Banco de dados
 

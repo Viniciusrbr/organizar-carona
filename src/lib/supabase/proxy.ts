@@ -14,6 +14,10 @@ const ROTAS_PUBLICAS = [
   // exige a sessão de recuperação; a própria página trata link expirado
   "/redefinir-senha",
   "/auth",
+  // prévia de links (WhatsApp etc.): os robôs não têm sessão
+  "/opengraph-image",
+  // precisa responder sem login para os robôs lerem (ver src/app/robots.ts)
+  "/robots.txt",
 ];
 // Rotas com autenticação própria (header x-sync-secret), não por sessão.
 const ROTAS_API_PUBLICAS = ["/api/sync-planilha"];
