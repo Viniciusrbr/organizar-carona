@@ -313,6 +313,10 @@ export type Database = {
           voo: string
         }[]
       }
+      reivindicar_registro_por_nome: {
+        Args: { registro_id: number }
+        Returns: string
+      }
       remover_ausentes_planilha: { Args: { chaves: string[] }; Returns: number }
       sincronizar_planilha: { Args: { registros: Json }; Returns: Json }
       vincular_registro_planilha: {

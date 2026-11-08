@@ -31,6 +31,8 @@ export type Participante = {
   partida: Trecho | null;
   observacoes: string | null;
   contato: string | null;
+  /** Só para origem planilha (botão "Este sou eu"). */
+  registroId: number | null;
 };
 
 const CLASSE_SELECT =
@@ -162,6 +164,7 @@ export function ListaParticipantes({
                   itens={itens}
                   observacoes={p.observacoes}
                   contato={p.contato}
+                  registroId={p.registroId}
                 />
               </li>
             );

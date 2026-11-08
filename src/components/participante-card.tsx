@@ -10,6 +10,7 @@ import {
   Route,
   TriangleAlert,
 } from "lucide-react";
+import { BotaoEsteSouEu } from "@/components/botao-este-sou-eu";
 import { Perfuracao } from "@/components/perfuracao";
 import { buttonVariants } from "@/components/ui/button";
 import type { MeioTransporte } from "@/lib/planilha/normalizar";
@@ -40,6 +41,8 @@ type Props = {
   observacoes: string | null;
   /** Link do wa.me (null se não houver telefone válido). */
   contato: string | null;
+  /** Registro da planilha (origem planilha): mostra o botão "Este sou eu". */
+  registroId?: number | null;
 };
 
 const TONS_ICONE = {
@@ -79,6 +82,7 @@ export function ParticipanteCard({
   itens,
   observacoes,
   contato,
+  registroId,
 }: Props) {
   const nomeExibido = nome?.trim() || "Sem nome";
 
@@ -179,6 +183,11 @@ export function ParticipanteCard({
           <p className="py-2 text-center text-sm text-muted-foreground">
             Sem WhatsApp válido para contato.
           </p>
+        )}
+        {registroId != null && (
+          <div className="mt-2">
+            <BotaoEsteSouEu registroId={registroId} />
+          </div>
         )}
       </div>
     </article>

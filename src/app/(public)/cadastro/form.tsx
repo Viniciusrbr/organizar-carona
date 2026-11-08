@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Campo } from "@/components/auth/campo";
+import { CampoWhatsapp } from "@/components/auth/campo-whatsapp";
 import { Mensagem } from "@/components/auth/mensagem";
 import { Button } from "@/components/ui/button";
 import { cadastrar, type EstadoForm } from "@/lib/auth/actions";
@@ -32,17 +33,9 @@ export function CadastroForm() {
         defaultValue={estado.valores?.email}
         erro={estado.campos?.email}
       />
-      <Campo
-        name="whatsapp"
-        label="WhatsApp"
-        type="tel"
-        autoComplete="tel"
-        inputMode="tel"
-        placeholder="(11) 99999-8888"
-        required
-        defaultValue={estado.valores?.whatsapp}
+      <CampoWhatsapp
+        valorInicial={estado.valores?.whatsapp}
         erro={estado.campos?.whatsapp}
-        ajuda="Com DDD. Os outros participantes vão usar este número para combinar a carona."
       />
       <Campo
         name="senha"

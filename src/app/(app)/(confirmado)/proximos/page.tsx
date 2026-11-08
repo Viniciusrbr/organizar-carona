@@ -173,6 +173,7 @@ export default async function ProximosPage({
                 <ParticipanteCard
                   nome={p.nome}
                   planilha={dadosDaPlanilha(p.confirmado_em)}
+                  registroId={p.origem === "planilha" ? p.registro_id : null}
                   precisaRevisao={Boolean(p.precisa_revisao)}
                   destaque={textoDiferenca(aba, p.diferenca_minutos)}
                   itens={[

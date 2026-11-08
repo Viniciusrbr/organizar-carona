@@ -59,6 +59,7 @@ export default async function ParticipantesPage() {
         : null;
     return {
       id: l.user_id ?? `planilha-${l.registro_id}`,
+      registroId: l.origem === "planilha" ? l.registro_id : null,
       nome: l.nome,
       chaveNome: chave(l.nome ?? ""),
       planilha: dadosDaPlanilha(l.confirmado_em),

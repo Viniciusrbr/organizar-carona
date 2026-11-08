@@ -12,7 +12,7 @@ import { caminhoSeguro, ROTA_INICIAL_APP } from "@/lib/auth/rotas";
 import { errosDeCampo, texto } from "@/lib/formulario";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { normalizarTelefone } from "@/lib/telefone";
+import { MENSAGENS_TELEFONE, validarTelefone } from "@/lib/telefone";
 
 export type EstadoForm = {
   erro?: string;
@@ -87,15 +87,14 @@ export async function cadastrar(
     return { campos: errosDeCampo(parsed.error), valores };
   }
 
-  const telefone = normalizarTelefone(parsed.data.whatsapp);
-  if (!telefone) {
+  const validacao = validarTelefone(parsed.data.whatsapp);
+  if (!validacao.ok) {
     return {
-      campos: {
-        whatsapp: "Número inválido. Inclua o DDD, ex.: (11) 99999-8888.",
-      },
+      campos: { whatsapp: MENSAGENS_TELEFONE[validacao.erro] },
       valores,
     };
   }
+  const telefone = validacao.e164;
 
   try {
     if (await telefoneJaCadastrado(telefone)) {
