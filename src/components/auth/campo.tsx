@@ -1,0 +1,42 @@
+import type { ComponentProps, ReactNode } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+type CampoProps = Omit<ComponentProps<"input">, "id"> & {
+  name: string;
+  label: string;
+  erro?: string;
+  ajuda?: ReactNode;
+};
+
+export function Campo({ name, label, erro, ajuda, ...props }: CampoProps) {
+  const id = `campo-${name}`;
+  const idAjuda = ajuda ? `${id}-ajuda` : undefined;
+  const idErro = erro ? `${id}-erro` : undefined;
+
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        name={name}
+        aria-invalid={erro ? true : undefined}
+        aria-describedby={
+          [idAjuda, idErro].filter(Boolean).join(" ") || undefined
+        }
+        className="h-11 text-base"
+        {...props}
+      />
+      {ajuda && (
+        <p id={idAjuda} className="text-sm text-muted-foreground">
+          {ajuda}
+        </p>
+      )}
+      {erro && (
+        <p id={idErro} className="text-sm text-destructive">
+          {erro}
+        </p>
+      )}
+    </div>
+  );
+}

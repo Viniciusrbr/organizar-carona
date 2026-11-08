@@ -1,12 +1,20 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import type { Database } from "@/lib/database.types";
 
 /**
  * Rotas acessíveis sem login (route group `app/(public)` e afins).
  * Qualquer outra rota é tratada como parte de `app/(app)` e exige sessão.
  * Route groups não aparecem na URL, então a lista precisa ser mantida aqui.
  */
-const ROTAS_PUBLICAS = ["/login", "/cadastro", "/recuperar-senha", "/auth"];
+const ROTAS_PUBLICAS = [
+  "/login",
+  "/cadastro",
+  "/recuperar-senha",
+  // exige a sessão de recuperação; a própria página trata link expirado
+  "/redefinir-senha",
+  "/auth",
+];
 // Rotas com autenticação própria (ex.: header SYNC_SECRET), não por sessão.
 const ROTAS_API_PUBLICAS = ["/api/sync"];
 
@@ -20,7 +28,7 @@ function isRotaPublica(pathname: string) {
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
-  const supabase = createServerClient(
+  const supabase = createServerClient<Database>(
     // biome-ignore lint/style/noNonNullAssertion: variável obrigatória no .env
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     // biome-ignore lint/style/noNonNullAssertion: variável obrigatória no .env

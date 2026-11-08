@@ -17,7 +17,8 @@ App para participantes do **Congresso Gen 2** combinarem caronas entre aeroporto
 ## Variáveis de ambiente
 
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — públicas.
-- `SUPABASE_SECRET_KEY` — somente servidor (usada apenas na sincronização da planilha). Nunca importar em código de cliente.
+- `SUPABASE_SECRET_KEY` — somente servidor, via `src/lib/supabase/admin.ts` (protegido com `server-only`). Usada na sincronização da planilha e na checagem de telefone duplicado no cadastro. Nunca importar em código de cliente.
+- Telefones: sempre normalizar com `src/lib/telefone.ts` (reaproveitar no parser da planilha).
 - `PLANILHA_CSV_URL` — URL de exportação CSV da planilha pública do Google.
 - `SYNC_SECRET` — segredo exigido no header da rota de sincronização.
 
