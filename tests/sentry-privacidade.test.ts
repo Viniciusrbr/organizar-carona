@@ -160,3 +160,13 @@ describe("OPCOES_SENTRY", () => {
     });
   });
 });
+
+describe("mensagem da rota /api/sentry-teste", () => {
+  it("chega ao Sentry sem telefones nem e-mail", () => {
+    expect(
+      limparTexto(
+        "teste de privacidade +5591987654321 fulano@exemplo.com (91) 98765-4321",
+      ),
+    ).toBe("teste de privacidade [telefone] [email] [telefone]");
+  });
+});
