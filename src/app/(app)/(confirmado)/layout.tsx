@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BotaoSair } from "@/components/auth/botao-sair";
+import { AvisoInstalarApp } from "@/components/instalar-app";
 import { Marca } from "@/components/marca";
 import { NavegacaoInferior, NavegacaoTopo } from "@/components/navegacao-app";
 import { obterMinhaViagem } from "@/lib/viagem/dados";
@@ -32,6 +33,7 @@ export default async function ConfirmadoLayout({ children }: LayoutProps<"/">) {
       </header>
       {/* espaço para a barra inferior fixa no celular */}
       <div className="bg-amanhecer flex flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+        <AvisoInstalarApp />
         {children}
       </div>
       <NavegacaoInferior />

@@ -18,6 +18,10 @@ const ROTAS_PUBLICAS = [
   "/opengraph-image",
   // precisa responder sem login para os robôs lerem (ver src/app/robots.ts)
   "/robots.txt",
+  // instalação como app (PWA): o navegador baixa sem cookies de sessão
+  "/manifest.webmanifest",
+  "/icones",
+  "/apple-icon",
 ];
 // Rotas com autenticação própria (header x-sync-secret), não por sessão.
 const ROTAS_API_PUBLICAS = ["/api/sync-planilha"];

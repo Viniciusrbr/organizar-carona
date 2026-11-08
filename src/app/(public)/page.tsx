@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { Info, Plane } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CartaoInstalarApp } from "@/components/instalar-app";
 import { Marca } from "@/components/marca";
 import { Perfuracao } from "@/components/perfuracao";
 import { buttonVariants } from "@/components/ui/button";
@@ -109,6 +110,8 @@ export default async function LandingPage() {
             </p>
           )}
         </div>
+
+        <CartaoInstalarApp />
 
         <p className="flex gap-3 rounded-2xl border border-chegada/20 bg-chegada-suave p-4 text-sm text-foreground">
           <Info className="mt-0.5 size-4 shrink-0 text-chegada" aria-hidden />

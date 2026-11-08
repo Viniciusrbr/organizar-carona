@@ -28,6 +28,12 @@ App para participantes do **Congresso Gen 2** combinarem caronas entre aeroporto
 - `src/app/opengraph-image.tsx` gera a imagem 1200×630 no build, no estilo do convite oficial (Gen 60). Fontes e logo ficam em `assets/og/` (o `ImageResponse` exige .woff/.ttf, não woff2).
 - `/opengraph-image` está em `ROTAS_PUBLICAS`: os robôs de prévia não têm sessão.
 
+## Instalar como app (PWA)
+
+- `src/app/manifest.ts` + ícones gerados (`src/app/icones/[tamanho]/route.tsx`, `src/app/apple-icon.tsx`, desenho em `src/lib/pwa/icone.tsx`). `/manifest.webmanifest`, `/icones` e `/apple-icon` estão em `ROTAS_PUBLICAS` (o navegador baixa sem sessão).
+- Sem service worker, de propósito (não é exigido para instalar; evita cache de páginas com sessão).
+- `src/components/instalar-app.tsx`: `CartaoInstalarApp` na landing e `AvisoInstalarApp` (dispensável por 7 dias) no layout `(confirmado)`. Android/Chrome usa o `beforeinstallprompt`; iPhone mostra o passo a passo do Safari; aberto como app, não aparece.
+
 ## Fora dos buscadores
 
 O site não deve ser indexado (só entra quem tem o link). Três camadas: `robots` com `index: false` no metadata do layout raiz, header `X-Robots-Tag: noindex...` em todas as respostas (`next.config.ts`) e `src/app/robots.ts`, que LIBERA o rastreamento de propósito (bloquear impediria o Google de ler o noindex). Não criar sitemap. Páginas novas herdam o noindex do layout; não sobrescrever `robots` nelas.

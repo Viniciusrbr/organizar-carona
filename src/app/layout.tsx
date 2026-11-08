@@ -46,6 +46,12 @@ export const metadata: Metadata = {
     description: DESCRICAO,
   },
   twitter: { card: "summary_large_image" },
+  // iPhone: abre em tela cheia quando adicionado à Tela de Início
+  appleWebApp: {
+    capable: true,
+    title: "Caronas Gen 2",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
