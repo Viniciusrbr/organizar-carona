@@ -1,0 +1,442 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18";
+  };
+  graphql_public: {
+    Tables: {
+      [_ in never]: never;
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json;
+          operationName?: string;
+          query?: string;
+          variables?: Json;
+        };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+  public: {
+    Tables: {
+      planilha_registros: {
+        Row: {
+          campos_revisao: string[];
+          carimbo: string | null;
+          chave_origem: string;
+          chegada_codigo: Database["public"]["Enums"]["codigo_local"] | null;
+          chegada_em: string | null;
+          chegada_local: string | null;
+          chegada_meio: Database["public"]["Enums"]["meio_transporte"] | null;
+          chegada_voo: string | null;
+          consentimento: boolean;
+          created_at: string;
+          id: number;
+          nome: string | null;
+          observacoes: string | null;
+          partida_codigo: Database["public"]["Enums"]["codigo_local"] | null;
+          partida_em: string | null;
+          partida_local: string | null;
+          partida_meio: Database["public"]["Enums"]["meio_transporte"] | null;
+          partida_voo: string | null;
+          precisa_revisao: boolean;
+          raw: Json | null;
+          sincronizado_em: string;
+          telefone: string | null;
+          telefone_original: string | null;
+          user_id: string | null;
+          vinculado_em: string | null;
+        };
+        Insert: {
+          campos_revisao?: string[];
+          carimbo?: string | null;
+          chave_origem: string;
+          chegada_codigo?: Database["public"]["Enums"]["codigo_local"] | null;
+          chegada_em?: string | null;
+          chegada_local?: string | null;
+          chegada_meio?: Database["public"]["Enums"]["meio_transporte"] | null;
+          chegada_voo?: string | null;
+          consentimento?: boolean;
+          created_at?: string;
+          id?: never;
+          nome?: string | null;
+          observacoes?: string | null;
+          partida_codigo?: Database["public"]["Enums"]["codigo_local"] | null;
+          partida_em?: string | null;
+          partida_local?: string | null;
+          partida_meio?: Database["public"]["Enums"]["meio_transporte"] | null;
+          partida_voo?: string | null;
+          precisa_revisao?: boolean;
+          raw?: Json | null;
+          sincronizado_em?: string;
+          telefone?: string | null;
+          telefone_original?: string | null;
+          user_id?: string | null;
+          vinculado_em?: string | null;
+        };
+        Update: {
+          campos_revisao?: string[];
+          carimbo?: string | null;
+          chave_origem?: string;
+          chegada_codigo?: Database["public"]["Enums"]["codigo_local"] | null;
+          chegada_em?: string | null;
+          chegada_local?: string | null;
+          chegada_meio?: Database["public"]["Enums"]["meio_transporte"] | null;
+          chegada_voo?: string | null;
+          consentimento?: boolean;
+          created_at?: string;
+          id?: never;
+          nome?: string | null;
+          observacoes?: string | null;
+          partida_codigo?: Database["public"]["Enums"]["codigo_local"] | null;
+          partida_em?: string | null;
+          partida_local?: string | null;
+          partida_meio?: Database["public"]["Enums"]["meio_transporte"] | null;
+          partida_voo?: string | null;
+          precisa_revisao?: boolean;
+          raw?: Json | null;
+          sincronizado_em?: string;
+          telefone?: string | null;
+          telefone_original?: string | null;
+          user_id?: string | null;
+          vinculado_em?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "planilha_registros_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          created_at: string;
+          id: string;
+          nome: string;
+          telefone: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          id: string;
+          nome: string;
+          telefone: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          nome?: string;
+          telefone?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      viagens: {
+        Row: {
+          chegada_codigo: Database["public"]["Enums"]["codigo_local"] | null;
+          chegada_em: string | null;
+          chegada_local: string | null;
+          chegada_meio: Database["public"]["Enums"]["meio_transporte"] | null;
+          chegada_voo: string | null;
+          confirmado_em: string | null;
+          created_at: string;
+          observacoes: string | null;
+          partida_codigo: Database["public"]["Enums"]["codigo_local"] | null;
+          partida_em: string | null;
+          partida_local: string | null;
+          partida_meio: Database["public"]["Enums"]["meio_transporte"] | null;
+          partida_voo: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          chegada_codigo?: Database["public"]["Enums"]["codigo_local"] | null;
+          chegada_em?: string | null;
+          chegada_local?: string | null;
+          chegada_meio?: Database["public"]["Enums"]["meio_transporte"] | null;
+          chegada_voo?: string | null;
+          confirmado_em?: string | null;
+          created_at?: string;
+          observacoes?: string | null;
+          partida_codigo?: Database["public"]["Enums"]["codigo_local"] | null;
+          partida_em?: string | null;
+          partida_local?: string | null;
+          partida_meio?: Database["public"]["Enums"]["meio_transporte"] | null;
+          partida_voo?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          chegada_codigo?: Database["public"]["Enums"]["codigo_local"] | null;
+          chegada_em?: string | null;
+          chegada_local?: string | null;
+          chegada_meio?: Database["public"]["Enums"]["meio_transporte"] | null;
+          chegada_voo?: string | null;
+          confirmado_em?: string | null;
+          created_at?: string;
+          observacoes?: string | null;
+          partida_codigo?: Database["public"]["Enums"]["codigo_local"] | null;
+          partida_em?: string | null;
+          partida_local?: string | null;
+          partida_meio?: Database["public"]["Enums"]["meio_transporte"] | null;
+          partida_voo?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "viagens_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      participantes_lista: {
+        Row: {
+          chegada_codigo: Database["public"]["Enums"]["codigo_local"] | null;
+          chegada_em: string | null;
+          chegada_local: string | null;
+          chegada_meio: Database["public"]["Enums"]["meio_transporte"] | null;
+          chegada_voo: string | null;
+          confirmado_em: string | null;
+          nome: string | null;
+          observacoes: string | null;
+          origem: string | null;
+          partida_codigo: Database["public"]["Enums"]["codigo_local"] | null;
+          partida_em: string | null;
+          partida_local: string | null;
+          partida_meio: Database["public"]["Enums"]["meio_transporte"] | null;
+          partida_voo: string | null;
+          registro_id: number | null;
+          telefone: string | null;
+          user_id: string | null;
+        };
+        Relationships: [];
+      };
+    };
+    Functions: {
+      participantes_proximos: {
+        Args: { janela_horas?: number };
+        Returns: {
+          codigo: Database["public"]["Enums"]["codigo_local"];
+          confirmado_em: string;
+          data_hora: string;
+          diferenca_minutos: number;
+          local: string;
+          meio: Database["public"]["Enums"]["meio_transporte"];
+          nome: string;
+          origem: string;
+          registro_id: number;
+          telefone: string;
+          tipo: string;
+          user_id: string;
+          voo: string;
+        }[];
+      };
+      sincronizar_planilha: { Args: { registros: Json }; Returns: Json };
+      vincular_registro_planilha: {
+        Args: { registro_id: number };
+        Returns: {
+          campos_revisao: string[];
+          carimbo: string | null;
+          chave_origem: string;
+          chegada_codigo: Database["public"]["Enums"]["codigo_local"] | null;
+          chegada_em: string | null;
+          chegada_local: string | null;
+          chegada_meio: Database["public"]["Enums"]["meio_transporte"] | null;
+          chegada_voo: string | null;
+          consentimento: boolean;
+          created_at: string;
+          id: number;
+          nome: string | null;
+          observacoes: string | null;
+          partida_codigo: Database["public"]["Enums"]["codigo_local"] | null;
+          partida_em: string | null;
+          partida_local: string | null;
+          partida_meio: Database["public"]["Enums"]["meio_transporte"] | null;
+          partida_voo: string | null;
+          precisa_revisao: boolean;
+          raw: Json | null;
+          sincronizado_em: string;
+          telefone: string | null;
+          telefone_original: string | null;
+          user_id: string | null;
+          vinculado_em: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "planilha_registros";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+    };
+    Enums: {
+      codigo_local: "GRU" | "CGH" | "VCP" | "TIETE" | "MARIAPOLIS" | "OUTRO";
+      meio_transporte: "aviao" | "onibus" | "carro" | "outro";
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<
+  keyof Database,
+  "public"
+>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {
+      codigo_local: ["GRU", "CGH", "VCP", "TIETE", "MARIAPOLIS", "OUTRO"],
+      meio_transporte: ["aviao", "onibus", "carro", "outro"],
+    },
+  },
+} as const;

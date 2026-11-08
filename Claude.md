@@ -1,10 +1,13 @@
 # Organizar Carona
 
-App para participantes de um encontro nacional em São Paulo combinarem caronas entre aeroportos/rodoviárias e o local do evento. As pessoas vêm de vários estados, a maioria de avião.
+App para participantes do **Congresso Gen 2** combinarem caronas entre aeroportos/rodoviárias e o local do evento, a **Mariápolis Ginetta** (região de São Paulo). As pessoas vêm de vários estados, a maioria de avião. O evento é por volta de 19 a 23/11/2026.
 
 ## Stack
 
-- Next.js 16 (App Router, React 19, React Compiler) — a convenção de "middleware" agora é `proxy.ts` na raiz, com função exportada `proxy`.
+- Gerenciador de pacotes: **pnpm** (existe `pnpm-lock.yaml`; não usar npm/yarn).
+- Código em `src/` (`src/app`, `src/lib`, `src/components`).
+- Next.js 16 (App Router, React 19, React Compiler) — a convenção de "middleware" agora é `src/proxy.ts` (mesmo nível de `app/`), com função exportada `proxy`. A lógica fica em `src/lib/supabase/proxy.ts` (`updateSession`).
+- Rotas públicas são uma lista explícita `ROTAS_PUBLICAS` no proxy; todo o resto exige login. Ao criar rota pública nova, incluí-la na lista. O parâmetro `?next=` do login só aceita caminhos internos (começa com `/` e não com `//`).
 - Supabase (Postgres + Auth com e-mail/senha), via `@supabase/ssr` e `@supabase/supabase-js`. Nunca usar `@supabase/auth-helpers-nextjs`.
 - Tailwind CSS 4 + shadcn/ui.
 - Biome para lint/format (`npm run lint`, `npm run format`). Rodar o lint antes de considerar uma tarefa concluída.
@@ -21,16 +24,38 @@ App para participantes de um encontro nacional em São Paulo combinarem caronas 
 ## Banco de dados
 
 - Migrations em `supabase/migrations/` (Supabase CLI). Nunca alterar o schema remoto direto pelo MCP; escrever a migration e eu aplico com `npx supabase db push`.
-- Tipos gerados em `lib/database.types.ts` (`npx supabase gen types typescript --linked`).
+- Tipos gerados em `src/lib/database.types.ts` (`npx supabase gen types typescript --linked`).
 - RLS habilitado em TODAS as tabelas, sem exceção.
 - Datas/horas armazenadas como `timestamptz`; o evento é no fuso `America/Sao_Paulo` e toda exibição/entrada usa esse fuso.
 
 Tabelas principais:
 - `profiles` — 1:1 com `auth.users` (nome, telefone E.164/WhatsApp). Criado por trigger no signup a partir do `user_metadata`.
 - `viagens` — 1 por usuário: chegada e partida (meio de transporte, local, código do local, data/hora, cia/nº do voo), observações, `confirmado_em`.
-- `planilha_registros` — cópia sincronizada da planilha pública (somente escrita pelo servidor com a secret key). Coluna `user_id` preenchida quando alguém reivindica o registro.
+- `planilha_registros` — cópia sincronizada da planilha pública (somente escrita pelo servidor com a secret key). Coluna `user_id` preenchida quando alguém reivindica o registro. `chave_origem` = telefone em E.164 (ou `linha:<hash de nome+carimbo>` se o telefone for inválido). Guarda também carimbo, observações, consentimento, `raw` (jsonb), `precisa_revisao` e `campos_revisao`. Campos de viagem são todos anuláveis e sem check de ordem (os dados da planilha têm erros).
+- A sincronização grava via função `sincronizar_planilha(jsonb)` (security definer, só `service_role` executa), que faz upsert por `chave_origem` sem nunca alterar registros já vinculados nem trocar por resposta mais antiga.
+- `vincular_registro_planilha` cria a viagem a partir do registro (sem `confirmado_em`) se o usuário ainda não tiver uma. Campos de viagem em `viagens` também são anuláveis; o check "partida depois da chegada" só vale quando os dois existem.
 
-Locais conhecidos (normalizar texto livre da planilha para código): GRU (Guarulhos), CGH (Congonhas), VCP (Viracopos), TIETE (Rodoviária Tietê), OUTRO.
+Locais conhecidos (normalizar texto livre da planilha para código): GRU (Guarulhos), CGH (Congonhas), VCP (Viracopos), TIETE (Rodoviária Tietê), MARIAPOLIS (sai/chega direto do evento, ex.: de carro), OUTRO.
+
+## Planilha de origem (Google Forms)
+
+- Exportação CSV pública: `https://docs.google.com/spreadsheets/d/1_jQyCwHM0xf4JHxnK-GkOE-87CnKe3CAmTnntZBzodQ/export?format=csv&gid=798129350`. Ela responde com redirect para `googleusercontent.com`; o fetch precisa seguir redirects.
+- NUNCA usar o endpoint `gviz/tq`: ele infere a coluna Telefone como numérica e descarta telefones com parênteses, espaços ou traços.
+- Colunas, nesta ordem: Carimbo de data/hora, Nome, Telefone, Meio de transporte da chegada, Local de chegada, Dia de chegada, Horário de chegada, Meio de transporte de saída, Local de saída, Dia de saída, Horário de saída, Precisa de algum suporte?, Autorização para compartilhamento de dados (cabeçalho longo, com quebras de linha).
+- Datas `dd/MM/yyyy`, horas `HH:mm:ss`, carimbo `dd/MM/yyyy HH:mm:ss`, tudo no fuso de São Paulo.
+- "Precisa de algum suporte?" vira `observacoes`. A coluna de autorização deve ser guardada; só importar linhas com consentimento.
+- Fixture anonimizada com os casos difíceis: `tests/fixtures/planilha-exemplo.csv`.
+
+Problemas reais encontrados nos dados (o parser precisa lidar com todos):
+- Mesma pessoa respondeu duas vezes (resposta atualizada): vale a linha com o carimbo mais recente para aquele telefone.
+- Telefones em formatos variados: `(86)999310017`, `71 98423-6301 `, `+55 51 9997-7568`, `85.996.193.383`, `(82) 9 9195-3730`. Há números de celular com 8 dígitos sem o 9 inicial (`8393712632`); normalizar inserindo o 9 quando o DDD + 8 dígitos começar com 6-9.
+- Espaços sobrando no início/fim de quase todos os campos.
+- Locais em texto livre: "Aeroporto de Guarulhos", "Guarulhos (GRU)", "GRU GUARULHOS, BRASIL", "Aeroporto Internacional de Guarulhos- SP", "aeroporto de congonhas", "Conhonhas" (erro de digitação), "Aeroporto de São Paulo/Congonhas", "Viracopos  - Campinas", "Aeroporto Vira Copos / Campinaa", "Rodoviária Tietê", "Terminal Rodoviário", "Mariápolis Ginetta", "Centro mariapoles".
+- Local de saída descrevendo trajeto: "Da Mariapólis Ginetta para o aeroporto Internacional de Guarulhos- SP", "Mariapolis Ginetta 》 Aeroporto Vira Copos / Campinaa" → usar o DESTINO (o aeroporto), não o evento.
+- Meio de transporte fora do padrão: "Avião  + uber", "Uber + avião", e respostas que não são meio de transporte ("Ficarei mais dias", um parágrafo de texto). Nesses casos: meio = OUTRO, texto original vai para observações.
+- Datas com erro evidente: ano 2029, mês 10 em vez de 11. Datas fora da janela 15/11–30/11/2026 ou hora `00:00:00` → importar mas marcar o campo como "revisar" (`precisa_revisao = true` + lista dos campos suspeitos), para destacar na tela de confirmação.
+- Uma linha com duas pessoas no nome ("Fulana e Ciclana"): importar como está; não tentar separar.
+- Apelidos e nomes incompletos ("Pedrão", "Seli", só o primeiro nome) e caixa alta ("MARIA GABRIELA ..."): manter, só aparar espaços.
 
 ## Regras de negócio
 
@@ -43,6 +68,6 @@ Locais conhecidos (normalizar texto livre da planilha para código): GRU (Guarul
 ## Convenções
 
 - Interface toda em português do Brasil.
-- Rotas autenticadas sob `app/(app)/`; públicas (landing, login, cadastro, recuperar senha) sob `app/(public)/`.
+- Rotas autenticadas sob `src/app/(app)/`; públicas (landing, login, cadastro, recuperar senha) sob `src/app/(public)/`.
 - SEO não é prioridade.
 - Mobile first: a maioria vai usar pelo celular.
