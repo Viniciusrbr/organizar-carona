@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AjudaSuporte } from "@/components/ajuda-suporte";
 import { Marca } from "@/components/marca";
 
 export function PaginaAuth({
@@ -43,6 +44,7 @@ export function PaginaAuth({
             </footer>
           )}
         </div>
+        <AjudaSuporte />
       </div>
     </main>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AjudaSuporte } from "@/components/ajuda-suporte";
 import { BotaoSair } from "@/components/auth/botao-sair";
 import { AvisoInstalarApp } from "@/components/instalar-app";
 import { Marca } from "@/components/marca";
@@ -35,6 +36,7 @@ export default async function ConfirmadoLayout({ children }: LayoutProps<"/">) {
       <div className="bg-amanhecer flex flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         <AvisoInstalarApp />
         {children}
+        <AjudaSuporte className="mx-auto w-full max-w-3xl px-4 pt-2 pb-6" />
       </div>
       <NavegacaoInferior />
     </>

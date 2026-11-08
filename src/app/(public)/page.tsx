@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { Info, Plane } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AjudaSuporte } from "@/components/ajuda-suporte";
 import { CartaoInstalarApp } from "@/components/instalar-app";
 import { Marca } from "@/components/marca";
 import { Perfuracao } from "@/components/perfuracao";
@@ -148,6 +149,8 @@ export default async function LandingPage() {
             ))}
           </ol>
         </section>
+
+        <AjudaSuporte className="mt-auto" />
       </div>
     </main>
   );

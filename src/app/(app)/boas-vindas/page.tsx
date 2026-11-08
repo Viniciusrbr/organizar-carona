@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AjudaSuporte } from "@/components/ajuda-suporte";
 import { BotaoSair } from "@/components/auth/botao-sair";
 import { Marca } from "@/components/marca";
 import { relatarErro } from "@/lib/relatar-erro";
@@ -73,6 +74,8 @@ export default async function BoasVindasPage() {
             viagem && !registro ? valoresDaLinha(viagem) : VIAGEM_VAZIA
           }
         />
+
+        <AjudaSuporte className="mt-auto" />
       </div>
     </main>
   );
