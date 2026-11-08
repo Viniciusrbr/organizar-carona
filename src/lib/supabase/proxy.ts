@@ -24,11 +24,7 @@ const ROTAS_PUBLICAS = [
   "/apple-icon",
 ];
 // Rotas com autenticação própria (header x-sync-secret), não por sessão.
-const ROTAS_API_PUBLICAS = [
-  "/api/sync-planilha",
-  // TEMPORÁRIO: teste de privacidade do Sentry; remover junto com a rota
-  "/api/sentry-teste",
-];
+const ROTAS_API_PUBLICAS = ["/api/sync-planilha"];
 
 function isRotaPublica(pathname: string) {
   if (pathname === "/") return true;

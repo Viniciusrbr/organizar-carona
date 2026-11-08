@@ -161,7 +161,7 @@ describe("OPCOES_SENTRY", () => {
   });
 });
 
-describe("mensagem da rota /api/sentry-teste", () => {
+describe("mensagem validada em produção", () => {
   it("chega ao Sentry sem telefones nem e-mail", () => {
     expect(
       limparTexto(
