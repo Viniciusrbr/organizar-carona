@@ -15,8 +15,8 @@ const ROTAS_PUBLICAS = [
   "/redefinir-senha",
   "/auth",
 ];
-// Rotas com autenticação própria (ex.: header SYNC_SECRET), não por sessão.
-const ROTAS_API_PUBLICAS = ["/api/sync"];
+// Rotas com autenticação própria (header x-sync-secret), não por sessão.
+const ROTAS_API_PUBLICAS = ["/api/sync-planilha"];
 
 function isRotaPublica(pathname: string) {
   if (pathname === "/") return true;

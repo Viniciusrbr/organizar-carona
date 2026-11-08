@@ -155,6 +155,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      sync_execucoes: {
+        Row: {
+          atualizados: number | null;
+          erro: string | null;
+          finalizado_em: string | null;
+          id: number;
+          ignorados: number | null;
+          iniciado_em: string;
+          inseridos: number | null;
+          linhas_csv: number | null;
+          motivo_remocao_pulada: string | null;
+          registros: number | null;
+          remocao_pulada: boolean;
+          removidos: number | null;
+          resumo: Json | null;
+        };
+        Insert: {
+          atualizados?: number | null;
+          erro?: string | null;
+          finalizado_em?: string | null;
+          id?: number;
+          ignorados?: number | null;
+          iniciado_em?: string;
+          inseridos?: number | null;
+          linhas_csv?: number | null;
+          motivo_remocao_pulada?: string | null;
+          registros?: number | null;
+          remocao_pulada?: boolean;
+          removidos?: number | null;
+          resumo?: Json | null;
+        };
+        Update: {
+          atualizados?: number | null;
+          erro?: string | null;
+          finalizado_em?: string | null;
+          id?: number;
+          ignorados?: number | null;
+          iniciado_em?: string;
+          inseridos?: number | null;
+          linhas_csv?: number | null;
+          motivo_remocao_pulada?: string | null;
+          registros?: number | null;
+          remocao_pulada?: boolean;
+          removidos?: number | null;
+          resumo?: Json | null;
+        };
+        Relationships: [];
+      };
       viagens: {
         Row: {
           chegada_codigo: Database["public"]["Enums"]["codigo_local"] | null;
@@ -260,6 +308,10 @@ export type Database = {
           user_id: string;
           voo: string;
         }[];
+      };
+      remover_ausentes_planilha: {
+        Args: { chaves: string[] };
+        Returns: number;
       };
       sincronizar_planilha: { Args: { registros: Json }; Returns: Json };
       vincular_registro_planilha: {
