@@ -125,7 +125,7 @@ export default async function LandingPage() {
           <ol className="relative grid gap-6">
             {/* rota tracejada ligando os passos */}
             <span
-              className="absolute top-5 bottom-5 left-[1.1875rem] border-l-2 border-dashed border-primary/30"
+              className="absolute top-5 bottom-5 left-4.75 border-l-2 border-dashed border-primary/30"
               aria-hidden
             />
             {PASSOS.map((passo, i) => (

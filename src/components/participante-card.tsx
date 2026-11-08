@@ -87,7 +87,7 @@ export function ParticipanteCard({
   const nomeExibido = nome?.trim() || "Sem nome";
 
   return (
-    <article className="relative overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm shadow-foreground/[0.03] transition-shadow duration-200 hover:shadow-md motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300">
+    <article className="relative overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm shadow-foreground/3 transition-shadow duration-200 hover:shadow-md motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300">
       <div className="grid gap-3.5 p-4 pb-2">
         <header className="flex items-start gap-3">
           <span
@@ -100,7 +100,7 @@ export function ParticipanteCard({
             {iniciais(nomeExibido)}
           </span>
           <div className="grid min-w-0 flex-1 gap-1.5 pt-0.5">
-            <h3 className="text-[1.0625rem] leading-snug font-bold break-words">
+            <h3 className="text-[1.0625rem] leading-snug font-bold wrap-break-word">
               {nomeExibido}
             </h3>
             {(planilha || precisaRevisao) && (
@@ -143,7 +143,7 @@ export function ParticipanteCard({
                 >
                   <Icone className="size-4" />
                 </span>
-                <span className="min-w-0 pt-1 break-words">
+                <span className="min-w-0 pt-1 wrap-break-word">
                   {rotulo && (
                     <span className="mr-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                       {rotulo}
@@ -157,7 +157,7 @@ export function ParticipanteCard({
         )}
 
         {observacoes && (
-          <blockquote className="rounded-r-lg border-l-3 border-primary/40 bg-muted/70 px-3 py-2 text-sm break-words whitespace-pre-line text-foreground/90">
+          <blockquote className="rounded-r-lg border-l-3 border-primary/40 bg-muted/70 px-3 py-2 text-sm wrap-break-word whitespace-pre-line text-foreground/90">
             {observacoes}
           </blockquote>
         )}
