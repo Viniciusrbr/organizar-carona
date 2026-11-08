@@ -8,6 +8,7 @@ import {
   NOMES_MEIO_CURTO,
 } from "@/lib/contato";
 import { partesEmSaoPaulo } from "@/lib/fuso";
+import { relatarErro } from "@/lib/relatar-erro";
 import { createClient } from "@/lib/supabase/server";
 import { chave } from "@/lib/texto";
 import type { Secao } from "@/lib/viagem/campos";
@@ -24,7 +25,7 @@ export default async function ParticipantesPage() {
     .select("*")
     .or(`user_id.is.null,user_id.neq.${userId}`)
     .order("nome");
-  if (error) console.error("Erro em participantes_lista", error);
+  if (error) relatarErro("Erro em participantes_lista", error);
 
   type Linha = NonNullable<typeof data>[number];
 

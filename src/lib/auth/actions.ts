@@ -6,10 +6,12 @@ import { z } from "zod";
 import {
   ERRO_GENERICO,
   isErroAoSalvarUsuario,
+  isErroEsperadoAuth,
   traduzirErroAuth,
 } from "@/lib/auth/erros";
 import { caminhoSeguro, ROTA_INICIAL_APP } from "@/lib/auth/rotas";
 import { errosDeCampo, texto } from "@/lib/formulario";
+import { relatarErro } from "@/lib/relatar-erro";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { MENSAGENS_TELEFONE, validarTelefone } from "@/lib/telefone";
@@ -108,7 +110,7 @@ export async function cadastrar(
       };
     }
   } catch (erro) {
-    console.error("Erro ao checar telefone", erro);
+    relatarErro("Erro ao checar telefone", erro);
     return { erro: ERRO_GENERICO, valores };
   }
 
@@ -137,7 +139,7 @@ export async function cadastrar(
         };
       }
     }
-    console.error("Erro no signUp", error);
+    if (!isErroEsperadoAuth(error)) relatarErro("Erro no signUp", error);
     return { erro: traduzirErroAuth(error), valores };
   }
 
@@ -179,6 +181,7 @@ export async function entrar(
     password: parsed.data.senha,
   });
   if (error) {
+    if (!isErroEsperadoAuth(error)) relatarErro("Erro no login", error);
     return { erro: traduzirErroAuth(error), valores };
   }
 
@@ -215,7 +218,9 @@ export async function recuperarSenha(
   // Erros de limite/envio são mostrados; o resto não, para não revelar
   // quais e-mails têm conta.
   if (error) {
-    console.error("Erro em resetPasswordForEmail", error);
+    if (!isErroEsperadoAuth(error)) {
+      relatarErro("Erro em resetPasswordForEmail", error);
+    }
     if (
       error.status === 429 ||
       error.code === "email_address_not_authorized" ||
@@ -258,6 +263,8 @@ export async function redefinirSenha(
     password: parsed.data.senha,
   });
   if (error) {
+    if (!isErroEsperadoAuth(error))
+      relatarErro("Erro ao redefinir senha", error);
     return { erro: traduzirErroAuth(error) };
   }
 

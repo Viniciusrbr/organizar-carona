@@ -6,6 +6,7 @@ import { CartaoInstalarApp } from "@/components/instalar-app";
 import { Marca } from "@/components/marca";
 import { Perfuracao } from "@/components/perfuracao";
 import { buttonVariants } from "@/components/ui/button";
+import { relatarErro } from "@/lib/relatar-erro";
 import { createClient } from "@/lib/supabase/server";
 
 const PASSOS = [
@@ -43,7 +44,7 @@ export default async function LandingPage() {
   }
 
   const { data: total, error } = await supabase.rpc("contar_participantes");
-  if (error) console.error("Erro em contar_participantes", error);
+  if (error) relatarErro("Erro em contar_participantes", error);
 
   return (
     <main className="bg-amanhecer flex flex-1 flex-col">

@@ -26,6 +26,7 @@ import {
   textoDiferenca,
 } from "@/lib/contato";
 import type { CodigoLocal } from "@/lib/planilha/normalizar";
+import { relatarErro } from "@/lib/relatar-erro";
 import { createClient } from "@/lib/supabase/server";
 import type { Secao } from "@/lib/viagem/campos";
 import { obterMinhaViagem } from "@/lib/viagem/dados";
@@ -60,7 +61,7 @@ export default async function ProximosPage({
     obterMinhaViagem(),
     supabase.rpc("participantes_proximos", { janela_horas: janela }),
   ]);
-  if (error) console.error("Erro em participantes_proximos", error);
+  if (error) relatarErro("Erro em participantes_proximos", error);
 
   const lista = (proximos ?? []).filter((p) => p.tipo === aba);
   const contagem = (s: Secao) =>

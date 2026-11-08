@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 // O site não deve aparecer em buscadores (só acessa quem tem o link).
@@ -30,4 +31,14 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Sentry: as opções de privacidade ficam em src/lib/sentry/privacidade.ts.
+// Sem SENTRY_AUTH_TOKEN o build funciona, só não envia os source maps.
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  // não manda telemetria do build para o Sentry
+  telemetry: false,
+});

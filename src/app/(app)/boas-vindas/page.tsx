@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { BotaoSair } from "@/components/auth/botao-sair";
 import { Marca } from "@/components/marca";
+import { relatarErro } from "@/lib/relatar-erro";
 import { createClient } from "@/lib/supabase/server";
 import {
   COLUNAS_VIAGEM,
@@ -37,7 +38,7 @@ export default async function BoasVindasPage() {
         .limit(1)
         .maybeSingle()
     : { data: null, error: null };
-  if (error) console.error("Erro ao buscar registro da planilha", error);
+  if (error) relatarErro("Erro ao buscar registro da planilha", error);
 
   const primeiroNome = profile?.nome.split(" ")[0];
 

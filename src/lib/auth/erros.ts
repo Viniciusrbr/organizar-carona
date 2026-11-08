@@ -33,6 +33,14 @@ export function traduzirErroAuth(erro: unknown): string {
   return ERRO_GENERICO;
 }
 
+/** Erro de uso normal (senha errada, e-mail já cadastrado...): não vale alerta. */
+export function isErroEsperadoAuth(erro: unknown): boolean {
+  return (
+    isAuthError(erro) &&
+    ((erro.code !== undefined && erro.code in MENSAGENS) || erro.status === 429)
+  );
+}
+
 /** O trigger handle_new_user falhou (ex.: telefone duplicado). */
 export function isErroAoSalvarUsuario(erro: unknown): boolean {
   return (

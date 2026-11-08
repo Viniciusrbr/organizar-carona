@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { relatarErro } from "@/lib/relatar-erro";
 import { createClient } from "@/lib/supabase/server";
 
 export type ResultadoReivindicacao = { ok: true } | { ok: false; erro: string };
@@ -32,7 +33,7 @@ export async function reivindicarRegistro(
     registro_id: id.data,
   });
   if (error) {
-    console.error("Erro em reivindicar_registro_por_nome", error);
+    relatarErro("Erro em reivindicar_registro_por_nome", error);
     return { ok: false, erro: ERRO_GENERICO };
   }
   if (data !== "vinculado") {

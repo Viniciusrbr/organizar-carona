@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import type { Json } from "@/lib/database.types";
 import { parsePlanilha } from "@/lib/planilha/parser";
+import { relatarErro } from "@/lib/relatar-erro";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 60;
@@ -63,7 +64,7 @@ export async function POST(request: NextRequest) {
       const { resumo } = parsePlanilha(await baixarCsv());
       return NextResponse.json({ dryRun: true, resumo });
     } catch (erro) {
-      console.error("Sync (dry run) falhou", erro);
+      relatarErro("Sync (dry run) falhou", erro);
       return NextResponse.json({ erro: mensagem(erro) }, { status: 500 });
     }
   }
@@ -76,7 +77,7 @@ export async function POST(request: NextRequest) {
     .select("id")
     .single();
   if (erroExecucao) {
-    console.error("Não foi possível registrar a execução", erroExecucao);
+    relatarErro("Não foi possível registrar a execução", erroExecucao);
     return NextResponse.json(
       { erro: "Não foi possível registrar a execução" },
       { status: 500 },
@@ -150,7 +151,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ...resultado, resumo });
   } catch (erro) {
-    console.error("Sync da planilha falhou", erro);
+    relatarErro("Sync da planilha falhou", erro);
     await admin
       .from("sync_execucoes")
       .update({

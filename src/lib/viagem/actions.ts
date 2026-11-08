@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { relatarErro } from "@/lib/relatar-erro";
 import { createClient } from "@/lib/supabase/server";
 import {
   errosDaViagem,
@@ -55,13 +56,15 @@ export async function confirmarViagem(
       registro_id: registro.data,
     });
     if (error) {
-      console.error("Erro ao vincular registro da planilha", error);
       // 23505: registro já é de outra pessoa; P0002: telefone não confere
+      // (casos esperados: só no log, sem alerta)
       if (error.code === "23505" || error.code === "P0002") {
+        console.error("Registro da planilha não vinculado", error.code);
         return {
           erro: "Não conseguimos ligar os dados da planilha à sua conta. Toque em “Esses dados não são meus” e preencha sua viagem.",
         };
       }
+      relatarErro("Erro ao vincular registro da planilha", error);
       return { erro: ERRO_GENERICO };
     }
   }
@@ -75,7 +78,7 @@ export async function confirmarViagem(
     { onConflict: "user_id" },
   );
   if (error) {
-    console.error("Erro ao confirmar viagem", error);
+    relatarErro("Erro ao confirmar viagem", error);
     return { erro: ERRO_GENERICO };
   }
 
@@ -101,7 +104,7 @@ export async function atualizarViagem(
     .not("confirmado_em", "is", null)
     .select("user_id");
   if (error) {
-    console.error("Erro ao atualizar viagem", error);
+    relatarErro("Erro ao atualizar viagem", error);
     return { erro: ERRO_GENERICO };
   }
   // sem viagem confirmada: volta para o onboarding
