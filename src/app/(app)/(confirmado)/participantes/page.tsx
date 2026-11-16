@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { chave } from "@/lib/texto";
 import type { Secao } from "@/lib/viagem/campos";
 import { obterUsuarioId } from "@/lib/viagem/dados";
+import { STATUS_PADRAO } from "@/lib/viagem/status";
 import { ListaParticipantes, type Participante, type Trecho } from "./lista";
 
 export default async function ParticipantesPage() {
@@ -70,6 +71,10 @@ export default async function ParticipantesPage() {
       chegada: trecho(l, "chegada"),
       partida: trecho(l, "partida"),
       observacoes: l.observacoes,
+      // planilha: a view já devolve "procurando" e grupo de 1
+      statusIda: l.status_ida ?? STATUS_PADRAO,
+      statusVolta: l.status_volta ?? STATUS_PADRAO,
+      pessoas: l.pessoas_no_grupo ?? 1,
       contato: linkWhatsApp(
         l.telefone,
         mensagemContato({

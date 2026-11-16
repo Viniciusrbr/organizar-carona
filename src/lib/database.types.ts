@@ -242,6 +242,9 @@ export type Database = {
           partida_local: string | null
           partida_meio: Database["public"]["Enums"]["meio_transporte"] | null
           partida_voo: string | null
+          pessoas_no_grupo: number
+          status_ida: Database["public"]["Enums"]["status_carona"]
+          status_volta: Database["public"]["Enums"]["status_carona"]
           updated_at: string
           user_id: string
         }
@@ -259,6 +262,9 @@ export type Database = {
           partida_local?: string | null
           partida_meio?: Database["public"]["Enums"]["meio_transporte"] | null
           partida_voo?: string | null
+          pessoas_no_grupo?: number
+          status_ida?: Database["public"]["Enums"]["status_carona"]
+          status_volta?: Database["public"]["Enums"]["status_carona"]
           updated_at?: string
           user_id: string
         }
@@ -276,6 +282,9 @@ export type Database = {
           partida_local?: string | null
           partida_meio?: Database["public"]["Enums"]["meio_transporte"] | null
           partida_voo?: string | null
+          pessoas_no_grupo?: number
+          status_ida?: Database["public"]["Enums"]["status_carona"]
+          status_volta?: Database["public"]["Enums"]["status_carona"]
           updated_at?: string
           user_id?: string
         }
@@ -307,8 +316,11 @@ export type Database = {
           partida_local: string | null
           partida_meio: Database["public"]["Enums"]["meio_transporte"] | null
           partida_voo: string | null
+          pessoas_no_grupo: number | null
           precisa_revisao: boolean | null
           registro_id: number | null
+          status_ida: Database["public"]["Enums"]["status_carona"] | null
+          status_volta: Database["public"]["Enums"]["status_carona"] | null
           telefone: string | null
           user_id: string | null
         }
@@ -336,8 +348,10 @@ export type Database = {
           nome: string
           observacoes: string
           origem: string
+          pessoas_no_grupo: number
           precisa_revisao: boolean
           registro_id: number
+          status: Database["public"]["Enums"]["status_carona"]
           telefone: string
           tipo: string
           user_id: string
@@ -390,6 +404,11 @@ export type Database = {
     Enums: {
       codigo_local: "GRU" | "CGH" | "VCP" | "TIETE" | "MARIAPOLIS" | "OUTRO"
       meio_transporte: "aviao" | "onibus" | "carro" | "outro"
+      status_carona:
+        | "procurando"
+        | "combinado"
+        | "tenho_vagas"
+        | "por_conta_propria"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -522,6 +541,12 @@ export const Constants = {
     Enums: {
       codigo_local: ["GRU", "CGH", "VCP", "TIETE", "MARIAPOLIS", "OUTRO"],
       meio_transporte: ["aviao", "onibus", "carro", "outro"],
+      status_carona: [
+        "procurando",
+        "combinado",
+        "tenho_vagas",
+        "por_conta_propria",
+      ],
     },
   },
 } as const

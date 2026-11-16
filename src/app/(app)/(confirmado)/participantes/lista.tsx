@@ -1,6 +1,13 @@
 "use client";
 
-import { ChevronDown, PlaneLanding, PlaneTakeoff, Search } from "lucide-react";
+import {
+  ChevronDown,
+  Eye,
+  EyeOff,
+  PlaneLanding,
+  PlaneTakeoff,
+  Search,
+} from "lucide-react";
 import { useState } from "react";
 import {
   type ItemCard,
@@ -12,7 +19,12 @@ import { Label } from "@/components/ui/label";
 import type { CliqueContato } from "@/lib/contatos/clique";
 import type { CodigoLocal } from "@/lib/planilha/normalizar";
 import { chave } from "@/lib/texto";
-import { NOMES_LOCAL } from "@/lib/viagem/campos";
+import { NOMES_LOCAL, type Secao } from "@/lib/viagem/campos";
+import {
+  caronaResolvidaEmTudo,
+  type StatusCarona,
+  selosIdaVolta,
+} from "@/lib/viagem/status";
 
 export type Trecho = {
   codigo: CodigoLocal | null;
@@ -31,6 +43,11 @@ export type Participante = {
   chegada: Trecho | null;
   partida: Trecho | null;
   observacoes: string | null;
+  /** Status da carona na ida (chegada) e na volta (partida). */
+  statusIda: StatusCarona;
+  statusVolta: StatusCarona;
+  /** Pessoas no grupo, contando com o participante. */
+  pessoas: number;
   contato: string | null;
   /** Só para origem planilha (botão "Este sou eu"). */
   registroId: number | null;
@@ -49,6 +66,7 @@ export function ListaParticipantes({
   const [busca, setBusca] = useState("");
   const [local, setLocal] = useState("");
   const [dia, setDia] = useState("");
+  const [mostrarTodos, setMostrarTodos] = useState(false);
 
   const dias = [
     ...new Set(
@@ -64,6 +82,24 @@ export function ListaParticipantes({
       (!dia || p.chegada?.data === dia),
   );
   const temFiltro = Boolean(busca || local || dia);
+
+  // Trechos que importam com os filtros atuais: o local filtra chegada ou
+  // partida; o dia é só da chegada. Sem filtro, ida e volta.
+  const statusRelevantes = (p: Participante): StatusCarona[] =>
+    (["chegada", "partida"] as const satisfies readonly Secao[])
+      .filter(
+        (s) =>
+          (!local || p[s]?.codigo === local) &&
+          (!dia || (s === "chegada" && p.chegada?.data === dia)),
+      )
+      .map((s) => (s === "chegada" ? p.statusIda : p.statusVolta));
+  // escondido por padrão: já combinou ou vai por conta própria em tudo
+  const resolveu = (p: Participante) =>
+    caronaResolvidaEmTudo(statusRelevantes(p));
+  const resolvidos = filtrados.filter(resolveu).length;
+  const visiveis = mostrarTodos
+    ? filtrados
+    : filtrados.filter((p) => !resolveu(p));
 
   return (
     <div className="grid gap-4">
@@ -112,9 +148,9 @@ export function ListaParticipantes({
         </div>
         <div className="flex min-h-8 items-center justify-between gap-2 text-sm text-muted-foreground">
           <p aria-live="polite" className="font-medium tabular-nums">
-            {filtrados.length === 1
+            {visiveis.length === 1
               ? "1 participante"
-              : `${filtrados.length} participantes`}
+              : `${visiveis.length} participantes`}
           </p>
           {temFiltro && (
             <Button
@@ -130,17 +166,34 @@ export function ListaParticipantes({
             </Button>
           )}
         </div>
+        {resolvidos > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <p>
+              {mostrarTodos
+                ? "Mostrando também quem já resolveu a carona."
+                : resolvidos === 1
+                  ? "1 pessoa já resolveu a carona e está escondida."
+                  : `${resolvidos} pessoas já resolveram a carona e estão escondidas.`}
+            </p>
+            <BotaoMostrarTodos
+              ativo={mostrarTodos}
+              alternar={() => setMostrarTodos((v) => !v)}
+            />
+          </div>
+        )}
       </div>
 
-      {filtrados.length === 0 ? (
+      {visiveis.length === 0 ? (
         <p className="rounded-3xl border border-dashed bg-card/60 px-5 py-8 text-center text-sm text-muted-foreground">
-          {temFiltro
-            ? "Ninguém encontrado com esses filtros."
-            : "Ainda não há outros participantes. Volte mais tarde, a lista atualiza sozinha."}
+          {filtrados.length > 0
+            ? "Todo mundo aqui já combinou a carona ou vai por conta própria. Toque em “Mostrar todos” para ver."
+            : temFiltro
+              ? "Ninguém encontrado com esses filtros."
+              : "Ainda não há outros participantes. Volte mais tarde, a lista atualiza sozinha."}
         </p>
       ) : (
         <ul className="grid gap-4">
-          {filtrados.map((p) => {
+          {visiveis.map((p) => {
             const itens: ItemCard[] = [];
             if (p.chegada) {
               itens.push({
@@ -166,6 +219,10 @@ export function ListaParticipantes({
                   precisaRevisao={p.precisaRevisao}
                   itens={itens}
                   observacoes={p.observacoes}
+                  carona={{
+                    selos: selosIdaVolta(p.statusIda, p.statusVolta),
+                    pessoas: p.pessoas,
+                  }}
                   contato={p.contato}
                   registroId={p.registroId}
                   clique={{ origem: p.origem, aba: "participantes" }}
@@ -176,6 +233,27 @@ export function ListaParticipantes({
         </ul>
       )}
     </div>
+  );
+}
+
+function BotaoMostrarTodos({
+  ativo,
+  alternar,
+}: {
+  ativo: boolean;
+  alternar: () => void;
+}) {
+  const Icone = ativo ? EyeOff : Eye;
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      onClick={alternar}
+      className="-mx-2 h-11 gap-1.5 px-2 font-semibold text-primary hover:bg-primary/10 hover:text-primary"
+    >
+      <Icone className="size-4" aria-hidden />
+      {ativo ? "Esconder quem já resolveu" : "Mostrar todos"}
+    </Button>
   );
 }
 

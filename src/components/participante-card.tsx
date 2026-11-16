@@ -2,13 +2,18 @@ import { cn } from "cn";
 import {
   Bus,
   Car,
+  CircleCheck,
   Clock,
   FileSpreadsheet,
   type LucideIcon,
   MessageCircle,
+  Navigation,
   Plane,
   Route,
+  Search,
   TriangleAlert,
+  UserPlus,
+  Users,
 } from "lucide-react";
 import { BotaoContato } from "@/components/botao-contato";
 import { BotaoEsteSouEu } from "@/components/botao-este-sou-eu";
@@ -16,6 +21,12 @@ import { Perfuracao } from "@/components/perfuracao";
 import { buttonVariants } from "@/components/ui/button";
 import type { CliqueContato } from "@/lib/contatos/clique";
 import type { MeioTransporte } from "@/lib/planilha/normalizar";
+import {
+  SELOS_STATUS,
+  type SeloStatus,
+  type StatusCarona,
+  textoPessoas,
+} from "@/lib/viagem/status";
 
 export const ICONES_MEIO: Record<MeioTransporte, LucideIcon> = {
   aviao: Plane,
@@ -47,6 +58,21 @@ type Props = {
   clique: CliqueContato;
   /** Registro da planilha (origem planilha): mostra o botão "Este sou eu". */
   registroId?: number | null;
+  /** Status da carona (por trecho) e tamanho do grupo. */
+  carona: { selos: SeloStatus[]; pessoas: number | null };
+};
+
+const ESTILOS_STATUS: Record<
+  StatusCarona,
+  { icone: LucideIcon; classe: string }
+> = {
+  procurando: { icone: Search, classe: "bg-chegada-suave text-chegada" },
+  tenho_vagas: { icone: UserPlus, classe: "bg-whatsapp/12 text-whatsapp" },
+  combinado: { icone: CircleCheck, classe: "bg-muted text-muted-foreground" },
+  por_conta_propria: {
+    icone: Navigation,
+    classe: "bg-muted text-muted-foreground",
+  },
 };
 
 const TONS_ICONE = {
@@ -88,6 +114,7 @@ export function ParticipanteCard({
   contato,
   clique,
   registroId,
+  carona,
 }: Props) {
   const nomeExibido = nome?.trim() || "Sem nome";
 
@@ -108,6 +135,19 @@ export function ParticipanteCard({
             <h3 className="text-[1.0625rem] leading-snug font-bold wrap-break-word">
               {nomeExibido}
             </h3>
+            <div className="flex flex-wrap gap-1.5">
+              {carona.selos.map(({ trecho, status }) => {
+                const { icone, classe } = ESTILOS_STATUS[status];
+                return (
+                  <Selo key={trecho ?? status} icone={icone} classe={classe}>
+                    {trecho
+                      ? `${trecho}: ${SELOS_STATUS[status]}`
+                      : SELOS_STATUS[status]}
+                  </Selo>
+                );
+              })}
+              <Selo icone={Users}>{textoPessoas(carona.pessoas)}</Selo>
+            </div>
             {(planilha || precisaRevisao) && (
               <div className="flex flex-wrap gap-1.5">
                 {planilha && (
@@ -200,10 +240,13 @@ export function ParticipanteCard({
 
 function Selo({
   alerta = false,
+  classe,
   icone: Icone,
   children,
 }: {
   alerta?: boolean;
+  /** Cores próprias (ex.: status da carona). */
+  classe?: string;
   icone: LucideIcon;
   children: string;
 }) {
@@ -211,9 +254,10 @@ function Selo({
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium",
-        alerta
-          ? "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200"
-          : "bg-secondary text-secondary-foreground",
+        classe ??
+          (alerta
+            ? "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200"
+            : "bg-secondary text-secondary-foreground"),
       )}
     >
       <Icone className="size-3" aria-hidden />

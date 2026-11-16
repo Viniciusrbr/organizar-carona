@@ -11,6 +11,12 @@ import {
   linhaDaViagem,
   viagemSchema,
 } from "@/lib/viagem/schema";
+import {
+  caronaResolvida,
+  caronaResolvidaEmTudo,
+  selosIdaVolta,
+  textoPessoas,
+} from "@/lib/viagem/status";
 
 describe("fuso de São Paulo", () => {
   it("converte data/hora de parede em SP para UTC", () => {
@@ -97,7 +103,46 @@ describe("viagemSchema", () => {
       // voo só vale para avião
       partida_voo: null,
       observacoes: null,
+      // sem os campos no form: padrões do banco
+      status_ida: "procurando",
+      status_volta: "procurando",
+      pessoas_no_grupo: 1,
     });
+  });
+
+  it("grava o status de ida e volta e o tamanho do grupo", () => {
+    const r = validar({
+      ...VALIDO,
+      chegada_status: "tenho_vagas",
+      partida_status: "por_conta_propria",
+      pessoas_no_grupo: "3",
+    });
+    expect(r.success).toBe(true);
+    if (!r.success) return;
+    expect(linhaDaViagem(r.data)).toMatchObject({
+      status_ida: "tenho_vagas",
+      status_volta: "por_conta_propria",
+      pessoas_no_grupo: 3,
+    });
+  });
+
+  it("rejeita status desconhecido e grupo fora de 1 a 8", () => {
+    const r = validar({
+      ...VALIDO,
+      chegada_status: "talvez",
+      pessoas_no_grupo: "9",
+    });
+    expect(r.success).toBe(false);
+    if (r.success) return;
+    expect(errosDaViagem(r.error)).toEqual({
+      chegada_status: "Escolha como está sua carona.",
+      pessoas_no_grupo: "Escolha de 1 a 8 pessoas.",
+    });
+    for (const pessoas of ["0", "2.5", "abc"]) {
+      expect(validar({ ...VALIDO, pessoas_no_grupo: pessoas }).success).toBe(
+        false,
+      );
+    }
   });
 
   it("exige todos os campos com mensagens por campo", () => {
@@ -176,6 +221,7 @@ describe("formulário a partir do banco", () => {
       data: "2026-11-19",
       hora: "13:10",
       voo: "AZUL 4050",
+      status: "procurando",
     });
     // local conhecido: o texto livre da planilha não aparece
     expect(valores.partida).toEqual({
@@ -185,8 +231,33 @@ describe("formulário a partir do banco", () => {
       data: "",
       hora: "",
       voo: "",
+      status: "procurando",
     });
     expect(valores.observacoes).toBe("Cadeira de rodas");
+    // registro da planilha não tem grupo: vale 1
+    expect(valores.pessoas_no_grupo).toBe("1");
+  });
+
+  it("traz status e grupo de uma viagem do app", () => {
+    const valores = valoresDaLinha({
+      chegada_meio: "aviao",
+      chegada_codigo: "GRU",
+      chegada_local: null,
+      chegada_em: null,
+      chegada_voo: null,
+      partida_meio: "aviao",
+      partida_codigo: "GRU",
+      partida_local: null,
+      partida_em: null,
+      partida_voo: null,
+      observacoes: null,
+      status_ida: "combinado",
+      status_volta: "tenho_vagas",
+      pessoas_no_grupo: 4,
+    });
+    expect(valores.chegada.status).toBe("combinado");
+    expect(valores.partida.status).toBe("tenho_vagas");
+    expect(valores.pessoas_no_grupo).toBe("4");
   });
 
   it("mapeia campos_revisao para os campos do formulário", () => {
@@ -200,5 +271,43 @@ describe("formulário a partir do banco", () => {
         "partida_local",
       ].sort(),
     );
+  });
+});
+
+describe("status da carona", () => {
+  it("combinado e por conta própria contam como resolvidos", () => {
+    expect(caronaResolvida("combinado")).toBe(true);
+    expect(caronaResolvida("por_conta_propria")).toBe(true);
+    expect(caronaResolvida("procurando")).toBe(false);
+    expect(caronaResolvida("tenho_vagas")).toBe(false);
+    expect(caronaResolvida(null)).toBe(false);
+  });
+
+  it("só esconde quem resolveu todos os trechos considerados", () => {
+    expect(caronaResolvidaEmTudo(["combinado", "por_conta_propria"])).toBe(
+      true,
+    );
+    expect(caronaResolvidaEmTudo(["combinado", "procurando"])).toBe(false);
+    // nenhum trecho considerado: continua aparecendo
+    expect(caronaResolvidaEmTudo([])).toBe(false);
+  });
+
+  it("junta ida e volta iguais em um selo só", () => {
+    expect(selosIdaVolta("procurando", "procurando")).toEqual([
+      { trecho: "Ida e volta", status: "procurando" },
+    ]);
+    expect(selosIdaVolta("combinado", "tenho_vagas")).toEqual([
+      { trecho: "Ida", status: "combinado" },
+      { trecho: "Volta", status: "tenho_vagas" },
+    ]);
+    expect(selosIdaVolta(null, null)).toEqual([
+      { trecho: "Ida e volta", status: "procurando" },
+    ]);
+  });
+
+  it("escreve o número de pessoas", () => {
+    expect(textoPessoas(1)).toBe("1 pessoa");
+    expect(textoPessoas(3)).toBe("3 pessoas");
+    expect(textoPessoas(null)).toBe("1 pessoa");
   });
 });

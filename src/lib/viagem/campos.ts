@@ -1,6 +1,12 @@
 import type { Database } from "@/lib/database.types";
 import { partesEmSaoPaulo } from "@/lib/fuso";
 import type { CodigoLocal, MeioTransporte } from "@/lib/planilha/normalizar";
+import {
+  COLUNA_STATUS,
+  PESSOAS_MIN,
+  STATUS_PADRAO,
+  type StatusCarona,
+} from "@/lib/viagem/status";
 
 export type Secao = "chegada" | "partida";
 export const SECOES: readonly Secao[] = ["chegada", "partida"];
@@ -29,10 +35,14 @@ export type ValoresSecao = {
   data: string; // yyyy-MM-dd, em São Paulo
   hora: string; // HH:mm, em São Paulo
   voo: string;
+  /** Situação da carona no trecho (chegada = ida, partida = volta). */
+  status: StatusCarona;
 };
 
 export type ValoresViagem = Record<Secao, ValoresSecao> & {
   observacoes: string;
+  /** "1" a "8", contando com a pessoa. */
+  pessoas_no_grupo: string;
 };
 
 /** Nome do campo no formulário/FormData, ex.: "chegada_data". */
@@ -47,15 +57,20 @@ const SECAO_VAZIA: ValoresSecao = {
   data: "",
   hora: "",
   voo: "",
+  status: STATUS_PADRAO,
 };
 
 export const VIAGEM_VAZIA: ValoresViagem = {
   chegada: SECAO_VAZIA,
   partida: SECAO_VAZIA,
   observacoes: "",
+  pessoas_no_grupo: String(PESSOAS_MIN),
 };
 
-/** Colunas de viagem comuns a `viagens` e `planilha_registros`. */
+/**
+ * Colunas de viagem comuns a `viagens` e `planilha_registros`. Status e
+ * grupo só existem em `viagens`; na planilha valem os padrões.
+ */
 type LinhaViagem = Pick<
   Database["public"]["Tables"]["viagens"]["Row"],
   | "chegada_meio"
@@ -69,7 +84,13 @@ type LinhaViagem = Pick<
   | "partida_em"
   | "partida_voo"
   | "observacoes"
->;
+> &
+  Partial<
+    Pick<
+      Database["public"]["Tables"]["viagens"]["Row"],
+      "status_ida" | "status_volta" | "pessoas_no_grupo"
+    >
+  >;
 
 export const COLUNAS_VIAGEM =
   "chegada_meio, chegada_codigo, chegada_local, chegada_em, chegada_voo, partida_meio, partida_codigo, partida_local, partida_em, partida_voo, observacoes";
@@ -90,12 +111,14 @@ export function valoresDaLinha(linha: LinhaViagem): ValoresViagem {
       data,
       hora,
       voo: linha[`${s}_voo`] ?? "",
+      status: linha[COLUNA_STATUS[s]] ?? STATUS_PADRAO,
     };
   };
   return {
     chegada: secao("chegada"),
     partida: secao("partida"),
     observacoes: linha.observacoes ?? "",
+    pessoas_no_grupo: String(linha.pessoas_no_grupo ?? PESSOAS_MIN),
   };
 }
 

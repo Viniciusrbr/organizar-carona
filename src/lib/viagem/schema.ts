@@ -3,6 +3,18 @@ import { Constants, type TablesUpdate } from "@/lib/database.types";
 import { dataBr, instanteDeSaoPaulo } from "@/lib/fuso";
 import { JANELA_EVENTO } from "@/lib/planilha/normalizar";
 import { NOMES_LOCAL, nomeCampo, type SECOES } from "@/lib/viagem/campos";
+import {
+  PESSOAS_MAX,
+  PESSOAS_MIN,
+  STATUS_CARONA,
+  STATUS_PADRAO,
+} from "@/lib/viagem/status";
+
+/** Campo ausente do form (string vazia) vira o padrão do banco. */
+const comPadrao = <T extends z.ZodType>(padrao: string, schema: T) =>
+  z.preprocess((v) => (v === "" ? padrao : v), schema);
+
+const ERRO_PESSOAS = `Escolha de ${PESSOAS_MIN} a ${PESSOAS_MAX} pessoas.`;
 
 const secaoSchema = z
   .object({
@@ -25,6 +37,10 @@ const secaoSchema = z
       .trim()
       .regex(/^\d{2}:\d{2}(:\d{2})?$/, { error: "Informe o horário." }),
     voo: z.string().trim().max(60, { error: "Use no máximo 60 caracteres." }),
+    status: comPadrao(
+      STATUS_PADRAO,
+      z.enum(STATUS_CARONA, { error: "Escolha como está sua carona." }),
+    ),
   })
   .superRefine((s, ctx) => {
     if (s.codigo === "OUTRO" && !s.local) {
@@ -56,6 +72,7 @@ const secaoSchema = z
     // já validado no superRefine
     em: instanteDeSaoPaulo(s.data, s.hora) as string,
     voo: s.meio === "aviao" && s.voo ? s.voo : null,
+    status: s.status,
   }));
 
 export const viagemSchema = z
@@ -67,6 +84,14 @@ export const viagemSchema = z
       .trim()
       .max(1000, { error: "Use no máximo 1000 caracteres." })
       .transform((v) => v || null),
+    pessoas_no_grupo: comPadrao(
+      String(PESSOAS_MIN),
+      z.coerce
+        .number({ error: ERRO_PESSOAS })
+        .int({ error: ERRO_PESSOAS })
+        .min(PESSOAS_MIN, { error: ERRO_PESSOAS })
+        .max(PESSOAS_MAX, { error: ERRO_PESSOAS }),
+    ),
   })
   .superRefine((v, ctx) => {
     if (new Date(v.partida.em) <= new Date(v.chegada.em)) {
@@ -93,11 +118,13 @@ export function lerFormViagem(formData: FormData) {
     data: valor(nomeCampo(s, "data")),
     hora: valor(nomeCampo(s, "hora")),
     voo: valor(nomeCampo(s, "voo")),
+    status: valor(nomeCampo(s, "status")),
   });
   return {
     chegada: secao("chegada"),
     partida: secao("partida"),
     observacoes: valor("observacoes"),
+    pessoas_no_grupo: valor("pessoas_no_grupo"),
   };
 }
 
@@ -125,5 +152,8 @@ export function linhaDaViagem(v: ViagemValidada) {
     partida_em: v.partida.em,
     partida_voo: v.partida.voo,
     observacoes: v.observacoes,
+    status_ida: v.chegada.status,
+    status_volta: v.partida.status,
+    pessoas_no_grupo: v.pessoas_no_grupo,
   } satisfies TablesUpdate<"viagens">;
 }

@@ -1,6 +1,8 @@
 import { cn } from "cn";
 import {
   Clock,
+  Eye,
+  EyeOff,
   type LucideIcon,
   MapPin,
   Pencil,
@@ -31,6 +33,11 @@ import { relatarErro } from "@/lib/relatar-erro";
 import { createClient } from "@/lib/supabase/server";
 import type { Secao } from "@/lib/viagem/campos";
 import { obterMinhaViagem } from "@/lib/viagem/dados";
+import {
+  caronaResolvida,
+  STATUS_PADRAO,
+  type StatusCarona,
+} from "@/lib/viagem/status";
 
 const JANELAS = [1, 2, 3] as const;
 type Janela = (typeof JANELAS)[number];
@@ -41,13 +48,16 @@ function lerParametros(sp: Record<string, string | string[] | undefined>) {
   const janela: Janela = JANELAS.includes(janelaNum as Janela)
     ? (janelaNum as Janela)
     : 2;
-  return { aba, janela };
+  // por padrão, quem já combinou ou vai por conta própria fica escondido
+  const todos = sp.todos === "1";
+  return { aba, janela, todos };
 }
 
-function href(aba: Secao, janela: Janela) {
+function href(aba: Secao, janela: Janela, todos: boolean) {
   const params = new URLSearchParams();
   if (aba !== "chegada") params.set("aba", aba);
   if (janela !== 2) params.set("janela", String(janela));
+  if (todos) params.set("todos", "1");
   const qs = params.toString();
   return qs ? `/proximos?${qs}` : "/proximos";
 }
@@ -55,7 +65,7 @@ function href(aba: Secao, janela: Janela) {
 export default async function ProximosPage({
   searchParams,
 }: PageProps<"/proximos">) {
-  const { aba, janela } = lerParametros(await searchParams);
+  const { aba, janela, todos } = lerParametros(await searchParams);
   const supabase = await createClient();
 
   const [viagem, { data: proximos, error }] = await Promise.all([
@@ -64,9 +74,13 @@ export default async function ProximosPage({
   ]);
   if (error) relatarErro("Erro em participantes_proximos", error);
 
-  const lista = (proximos ?? []).filter((p) => p.tipo === aba);
+  const visivel = (p: { status: StatusCarona }) =>
+    todos || !caronaResolvida(p.status);
+  const doTrecho = (proximos ?? []).filter((p) => p.tipo === aba);
+  const lista = doTrecho.filter(visivel);
+  const resolvidos = doTrecho.filter((p) => caronaResolvida(p.status)).length;
   const contagem = (s: Secao) =>
-    (proximos ?? []).filter((p) => p.tipo === s).length;
+    (proximos ?? []).filter((p) => p.tipo === s && visivel(p)).length;
 
   const minha = {
     codigo: viagem?.[`${aba}_codigo`] ?? null,
@@ -94,7 +108,7 @@ export default async function ProximosPage({
           {(["chegada", "partida"] as const).map((s) => (
             <Link
               key={s}
-              href={href(s, janela)}
+              href={href(s, janela, todos)}
               aria-current={aba === s ? "page" : undefined}
               className="flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
             >
@@ -122,7 +136,7 @@ export default async function ProximosPage({
             {JANELAS.map((j) => (
               <Link
                 key={j}
-                href={href(aba, j)}
+                href={href(aba, j, todos)}
                 aria-current={janela === j ? "page" : undefined}
                 className="flex h-9 min-w-14 items-center justify-center rounded-full border bg-card px-3 font-mono font-semibold transition-colors duration-150 hover:border-primary/50 aria-[current=page]:border-foreground aria-[current=page]:bg-foreground aria-[current=page]:text-background"
               >
@@ -131,6 +145,29 @@ export default async function ProximosPage({
             ))}
           </nav>
         </div>
+
+        {resolvidos > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <p>
+              {todos
+                ? "Mostrando também quem já resolveu a carona."
+                : resolvidos === 1
+                  ? "1 pessoa já resolveu a carona e está escondida."
+                  : `${resolvidos} pessoas já resolveram a carona e estão escondidas.`}
+            </p>
+            <Link
+              href={href(aba, janela, !todos)}
+              className="-mx-2 flex h-11 items-center gap-1.5 rounded-xl px-2 font-semibold text-primary transition-colors duration-150 hover:bg-primary/10"
+            >
+              {todos ? (
+                <EyeOff className="size-4" aria-hidden />
+              ) : (
+                <Eye className="size-4" aria-hidden />
+              )}
+              {todos ? "Esconder quem já resolveu" : "Mostrar todos"}
+            </Link>
+          </div>
+        )}
       </div>
 
       {!minha.codigo || !minha.em ? (
@@ -149,6 +186,18 @@ export default async function ProximosPage({
         <Aviso icone={SearchX}>
           Não foi possível carregar a lista agora. Tente de novo em instantes.
         </Aviso>
+      ) : lista.length === 0 && resolvidos > 0 ? (
+        <Aviso icone={Users}>
+          {resolvidos === 1
+            ? "A pessoa perto do seu horário já combinou a carona ou vai por conta própria."
+            : `Todas as ${resolvidos} pessoas perto do seu horário já combinaram a carona ou vão por conta própria.`}{" "}
+          <Link
+            href={href(aba, janela, true)}
+            className="font-medium underline"
+          >
+            Mostrar todos
+          </Link>
+        </Aviso>
       ) : lista.length === 0 ? (
         <Aviso icone={Users}>
           Ninguém {aba === "chegada" ? "chegando" : "partindo"}{" "}
@@ -157,7 +206,10 @@ export default async function ProximosPage({
           {janela < 3 && (
             <>
               {" "}
-              <Link href={href(aba, 3)} className="font-medium underline">
+              <Link
+                href={href(aba, 3, todos)}
+                className="font-medium underline"
+              >
                 Ampliar para ±3h
               </Link>
             </>
@@ -191,6 +243,11 @@ export default async function ProximosPage({
                       : []),
                   ]}
                   observacoes={p.observacoes}
+                  carona={{
+                    // padrão se o banco ainda não devolver os campos
+                    selos: [{ status: p.status ?? STATUS_PADRAO }],
+                    pessoas: p.pessoas_no_grupo ?? 1,
+                  }}
                   contato={linkWhatsApp(
                     p.telefone,
                     mensagemContato({
