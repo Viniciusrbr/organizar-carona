@@ -1,52 +1,27 @@
-import { cn } from "cn";
-import { Info, Plane } from "lucide-react";
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { AjudaSuporte } from "@/components/ajuda-suporte";
-import { CartaoInstalarApp } from "@/components/instalar-app";
+import { CircleCheck, Heart, Plane, ShieldCheck } from "lucide-react";
+import type { Metadata } from "next";
 import { Marca } from "@/components/marca";
 import { Perfuracao } from "@/components/perfuracao";
-import { buttonVariants } from "@/components/ui/button";
-import { relatarErro } from "@/lib/relatar-erro";
-import { createClient } from "@/lib/supabase/server";
 
-const PASSOS = [
-  {
-    titulo: "Crie sua conta",
-    texto: "Com nome, e-mail e WhatsApp. Leva um minuto.",
-  },
-  {
-    titulo: "Confirme seu voo",
-    texto: "Diga onde e quando você chega e de onde parte na volta.",
-  },
-  {
-    titulo: "Chame no WhatsApp quem chega junto",
-    texto:
-      "Veja quem está no mesmo aeroporto, perto do seu horário, e combine.",
-  },
+/**
+ * Página de encerramento (o app foi desligado depois do congresso).
+ * Totalmente estática: sem Supabase, sem sessão, sem dados pessoais. O proxy
+ * redireciona qualquer outra rota para cá (ver src/proxy.ts).
+ */
+export const dynamic = "force-static";
+
+export const metadata: Metadata = {
+  title: "Obrigado! — Caronas Gen 2",
+};
+
+/** Números finais, fixos: os dados de origem já foram apagados. */
+const NUMEROS = [
+  { valor: 101, rotulo: "pessoas cadastradas" },
+  { valor: 88, rotulo: "viagens confirmadas" },
+  { valor: 158, rotulo: "contatos iniciados pelo app" },
 ];
 
-export default async function LandingPage() {
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  const userId = auth?.claims?.sub;
-
-  // Logado: quem confirmou vai direto para o app; quem não confirmou vê a
-  // landing com um botão para continuar o onboarding.
-  let logado = false;
-  if (userId) {
-    const { data: viagem } = await supabase
-      .from("viagens")
-      .select("confirmado_em")
-      .eq("user_id", userId)
-      .maybeSingle();
-    if (viagem?.confirmado_em) redirect("/proximos");
-    logado = true;
-  }
-
-  const { data: total, error } = await supabase.rpc("contar_participantes");
-  if (error) relatarErro("Erro em contar_participantes", error);
-
+export default function EncerramentoPage() {
   return (
     <main className="bg-amanhecer flex flex-1 flex-col">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 pt-6 pb-12 sm:pt-10">
@@ -56,124 +31,89 @@ export default async function LandingPage() {
           <p className="justify-self-start rounded-full border border-primary/20 bg-primary/8 px-3 py-1 text-xs font-semibold tracking-wide text-primary uppercase">
             Congresso Gen 2 · Mariápolis Ginetta
           </p>
-          <h1 className="text-[2.5rem] leading-[1.05] font-extrabold text-balance">
-            Ninguém precisa chegar{" "}
-            <span className="text-primary">sozinho.</span>
+          <h1 className="text-[2.25rem] leading-[1.08] font-extrabold text-balance sm:text-[2.5rem]">
+            Obrigado por organizar as caronas{" "}
+            <span className="text-primary">com a gente!</span>
           </h1>
           <p className="text-lg text-pretty text-muted-foreground">
-            Encontre quem chega e sai pelo mesmo aeroporto que você, perto do
-            seu horário, e combine a ida e a volta da Mariápolis Ginetta.
+            A cada participante do Congresso Gen 2 que usou o app para combinar
+            a ida e a volta da Mariápolis Ginetta: muito obrigado. Foi bonito
+            ver tanta gente dividindo o caminho entre o aeroporto e o encontro.
           </p>
         </header>
 
-        <CartaoIlustrativo />
+        <CartaoResumo />
 
-        <div className="grid gap-3">
-          {logado ? (
-            <Link
-              href="/boas-vindas"
-              className={cn(buttonVariants({ size: "lg" }), "h-13 text-base")}
-            >
-              Continuar e confirmar minha viagem
-            </Link>
-          ) : (
-            <>
-              <Link
-                href="/cadastro"
-                className={cn(buttonVariants({ size: "lg" }), "h-13 text-base")}
-              >
-                Criar conta
-              </Link>
-              <Link
-                href="/login"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "lg" }),
-                  "h-13 text-base",
-                )}
-              >
-                Já tenho conta
-              </Link>
-            </>
-          )}
-          {typeof total === "number" && total > 0 && (
-            <p className="flex items-center justify-center gap-2 pt-1 text-sm text-muted-foreground">
-              <span className="relative flex size-2" aria-hidden>
-                <span className="absolute inline-flex size-full rounded-full bg-whatsapp opacity-60 motion-safe:animate-ping" />
-                <span className="relative inline-flex size-2 rounded-full bg-whatsapp" />
-              </span>
-              <span>
-                <strong className="font-semibold text-foreground tabular-nums">
-                  {total.toLocaleString("pt-BR")}
-                </strong>{" "}
-                {total === 1
-                  ? "pessoa já está na lista"
-                  : "pessoas já estão na lista"}
-              </span>
-            </p>
-          )}
-        </div>
-
-        <CartaoInstalarApp />
-
-        <p className="flex gap-3 rounded-2xl border border-chegada/20 bg-chegada-suave p-4 text-sm text-foreground">
-          <Info className="mt-0.5 size-4 shrink-0 text-chegada" aria-hidden />
-          <span>
-            Se você respondeu o formulário de chegadas e partidas, seus dados já
-            estão aqui; é só confirmar.
-          </span>
-        </p>
-
-        <section aria-labelledby="como-funciona" className="grid gap-5">
-          <h2 id="como-funciona" className="text-xl font-bold">
-            Como funciona
-          </h2>
-          <ol className="relative grid gap-6">
-            {/* rota tracejada ligando os passos */}
+        <section
+          aria-labelledby="dados-apagados"
+          className="grid gap-3 rounded-3xl border border-whatsapp/25 bg-card p-5 shadow-sm shadow-foreground/3"
+        >
+          <h2
+            id="dados-apagados"
+            className="flex items-center gap-2.5 text-xl font-bold"
+          >
             <span
-              className="absolute top-5 bottom-5 left-4.75 border-l-2 border-dashed border-primary/30"
+              className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-whatsapp/12 text-whatsapp"
               aria-hidden
-            />
-            {PASSOS.map((passo, i) => (
-              <li key={passo.titulo} className="relative flex gap-4">
-                <span
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full border-4 border-background bg-primary font-heading text-base font-bold text-primary-foreground"
-                  aria-hidden
-                >
-                  {i + 1}
-                </span>
-                <div className="grid gap-0.5 pt-1.5">
-                  <p className="font-semibold">{passo.titulo}</p>
-                  <p className="text-sm text-muted-foreground">{passo.texto}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+            >
+              <ShieldCheck className="size-5" />
+            </span>
+            Seus dados foram apagados
+          </h2>
+          <div className="grid gap-3 text-pretty text-foreground/90">
+            <p>
+              A autorização dada no formulário servia exclusivamente para
+              organizar as caronas do congresso. Por isso, em{" "}
+              <strong className="font-semibold text-foreground">
+                24/11/2026
+              </strong>
+              , todos os dados pessoais dos participantes (nome, telefone,
+              e-mail, horários e informações de viagem) foram apagados
+              definitivamente.
+            </p>
+            <p>
+              Nada foi guardado nem compartilhado. Ficaram apenas os números
+              totais mostrados acima, que não identificam ninguém.
+            </p>
+            <p className="rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+              A planilha original do formulário de chegadas e partidas é
+              administrada pela organização do congresso. Dúvidas sobre ela
+              podem ser tratadas diretamente com a organização.
+            </p>
+          </div>
         </section>
 
-        <AjudaSuporte className="mt-auto" />
+        <p className="mt-auto flex items-center justify-center gap-2 pt-2 font-heading text-2xl font-bold text-primary">
+          Até o próximo encontro!
+          <Heart className="size-5 fill-primary" aria-hidden />
+        </p>
       </div>
     </main>
   );
 }
 
-/** Cartão de embarque decorativo: GRU → Mariápolis. */
-function CartaoIlustrativo() {
+/** Cartão de embarque com os números finais. */
+function CartaoResumo() {
   return (
-    <div
-      aria-hidden
-      className="relative -rotate-1 overflow-hidden rounded-3xl border bg-card shadow-xl shadow-foreground/5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:delay-150 motion-safe:duration-700 motion-safe:fill-mode-backwards"
+    <section
+      aria-labelledby="numeros-finais"
+      className="relative overflow-hidden rounded-3xl border bg-card shadow-xl shadow-foreground/5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:delay-150 motion-safe:duration-700 motion-safe:fill-mode-backwards"
     >
       <div className="flex items-center justify-between bg-foreground px-5 py-2.5 text-[0.7rem] font-semibold tracking-[0.2em] text-background uppercase">
-        <span>Cartão de carona</span>
-        <span className="text-partida-suave dark:text-primary-foreground">
-          Gen 2
+        <h2 id="numeros-finais" className="font-sans tracking-[0.2em]">
+          Números finais
+        </h2>
+        <span className="flex items-center gap-1.5 text-partida-suave dark:text-primary-foreground">
+          <CircleCheck className="size-3.5" aria-hidden />
+          Viagem concluída
         </span>
       </div>
-      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-5 pt-5 pb-3">
-        <div>
-          <p className="font-mono text-4xl font-bold tracking-tight">GRU</p>
-          <p className="text-xs text-muted-foreground">Guarulhos</p>
-        </div>
+
+      <div
+        className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-5 pt-5 pb-3"
+        aria-hidden
+      >
+        <p className="font-mono text-3xl font-bold tracking-tight">GRU</p>
         <div className="relative flex items-center">
           <span className="w-full border-t-2 border-dashed border-primary/40" />
           <Plane
@@ -181,28 +121,23 @@ function CartaoIlustrativo() {
             strokeWidth={1.5}
           />
         </div>
-        <div className="text-right">
-          <p className="font-mono text-4xl font-bold tracking-tight">MAR</p>
-          <p className="text-xs text-muted-foreground">Mariápolis</p>
-        </div>
+        <p className="font-mono text-3xl font-bold tracking-tight">MAR</p>
       </div>
+
       <Perfuracao furo="bg-background" />
-      <dl className="grid grid-cols-3 gap-2 px-5 pt-2 pb-5 text-xs">
-        <div>
-          <dt className="text-muted-foreground uppercase">Chegada</dt>
-          <dd className="font-mono text-base font-semibold">13:10</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground uppercase">Mês</dt>
-          <dd className="font-mono text-base font-semibold">NOV</dd>
-        </div>
-        <div className="text-right">
-          <dt className="text-muted-foreground uppercase">Lugares</dt>
-          <dd className="font-mono text-base font-semibold text-whatsapp">
-            +3 juntos
-          </dd>
-        </div>
-      </dl>
-    </div>
+
+      <ul className="grid grid-cols-3 gap-2 px-5 pt-2 pb-5">
+        {NUMEROS.map(({ valor, rotulo }) => (
+          <li key={rotulo} className="grid content-start gap-1">
+            <strong className="font-mono text-4xl leading-none font-bold tracking-tight text-primary tabular-nums">
+              {valor.toLocaleString("pt-BR")}
+            </strong>{" "}
+            <span className="text-xs leading-snug text-pretty text-muted-foreground">
+              {rotulo}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
