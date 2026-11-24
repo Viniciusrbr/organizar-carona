@@ -20,7 +20,7 @@ const bricolage = Bricolage_Grotesque({
 });
 
 const DESCRICAO =
-  "Veja quem chega no mesmo aeroporto e horário que você e combine a carona até a Mariápolis Ginetta pelo WhatsApp.";
+  "O app de caronas do Congresso Gen 2 foi encerrado. Obrigado a todos que combinaram a ida e a volta da Mariápolis Ginetta com a gente!";
 
 export const metadata: Metadata = {
   // URL absoluta da imagem de prévia. Na Vercel, sem esta variável, o Next

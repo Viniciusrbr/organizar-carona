@@ -2,6 +2,15 @@
 
 App para participantes do **Congresso Gen 2** combinarem caronas entre aeroportos/rodoviárias e o local do evento, a **Mariápolis Ginetta** (região de São Paulo). As pessoas vêm de vários estados, a maioria de avião. O evento é por volta de 19 a 23/11/2026.
 
+## ENCERRADO (24/11/2026)
+
+O app foi desligado depois do congresso e os dados pessoais foram apagados. O que vale agora (e se sobrepõe ao resto deste arquivo):
+
+- `src/app/(public)/page.tsx` é uma página de agradecimento estática (`force-static`), sem Supabase nem sessão, com os números finais fixos no código.
+- `src/proxy.ts` usa `src/lib/encerramento.ts`: só `/` e os arquivos de metadata (`/opengraph-image`, `/icones`, `/apple-icon`, `/manifest.webmanifest`, `/robots.txt`, `/favicon.ico`) passam; `/api/*` responde 410; o resto redireciona para `/` (307). Ele também apaga cookies `sb-*`. `updateSession` não é mais usado.
+- As rotas de API e o `/admin` foram trocados por stubs (410 / `redirect("/")`). O código antigo está no histórico do git, no commit anterior ao encerramento.
+- O build não depende das variáveis do Supabase.
+
 ## Stack
 
 - Gerenciador de pacotes: **pnpm** (existe `pnpm-lock.yaml`; não usar npm/yarn).

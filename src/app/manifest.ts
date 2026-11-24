@@ -11,10 +11,9 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Caronas Gen 2",
     short_name: "Caronas Gen 2",
-    description:
-      "Combine a carona entre o aeroporto e a Mariápolis Ginetta com quem chega no mesmo horário.",
+    description: "O app de caronas do Congresso Gen 2 foi encerrado. Obrigado!",
     lang: "pt-BR",
-    // "/" leva quem já confirmou a viagem direto para /proximos
+    // app encerrado: "/" é a página de agradecimento
     start_url: "/",
     scope: "/",
     display: "standalone",
